@@ -118,7 +118,7 @@
   <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs lg:hidden"></div>
 
   <div class="min-h-screen flex">
-    <!-- LEFT DARK SIDEBAR (Sesuai Referensi Admin Panel LSP) -->
+    <!-- LEFT DARK SIDEBAR -->
     <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#181b28] text-slate-300 flex flex-col justify-between shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
       <div class="p-4 space-y-6 overflow-y-auto custom-scrollbar">
         <!-- Brand Header -->
@@ -186,6 +186,10 @@
         <!-- Laporan & Ekspor -->
         <div class="space-y-1 pt-2 border-t border-white/10">
           <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Laporan &amp; Ekspor</div>
+          <button type="button" onclick="openBnspSemesterModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 hover:text-white text-xs font-bold transition" title="Cetak Laporan Semester Pelaksanaan Sertifikasi sesuai Pedoman BNSP beserta Lampiran Nama Peserta">
+            <i data-lucide="book-open-check" class="w-4 h-4 text-amber-400"></i>
+            <span>Laporan Semester BNSP</span>
+          </button>
           <button type="button" onclick="openSkModal('')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white text-xs font-medium transition">
             <i data-lucide="file-signature" class="w-4 h-4 text-indigo-400"></i>
             <span>Cetak SK Pleno &amp; Hasil</span>
@@ -201,6 +205,10 @@
           <button type="button" onclick="exportFilteredExcel()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white text-xs font-medium transition">
             <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
             <span>Export Excel (.xlsx)</span>
+          </button>
+          <button type="button" onclick="exportMonthlyBackupExcel('')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white text-xs font-medium transition" title="Unduh backup Excel lengkap terpisah per sheet bulan">
+            <i data-lucide="archive" class="w-4 h-4 text-amber-400"></i>
+            <span>Backup Excel per Bulan</span>
           </button>
           <button type="button" onclick="exportRekapPdf()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white text-xs font-medium transition">
             <i data-lucide="printer" class="w-4 h-4 text-rose-400"></i>
@@ -253,9 +261,9 @@
             <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
             <span id="btnCloudSyncLabel">Sinkron Google Sheet</span>
           </button>
-          <button type="button" onclick="downloadExcelTemplate()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold inline-flex items-center gap-1.5 transition" title="Unduh format template Excel untuk diisi sebelum diimpor">
-            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-            <span>Template Excel</span>
+          <button type="button" onclick="openBnspSemesterModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition" title="Buat Laporan Semester Sesuai Pedoman BNSP beserta Lampiran Peserta">
+            <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+            <span>Laporan BNSP</span>
           </button>
           <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition">
             <i data-lucide="upload" class="w-3.5 h-3.5"></i>
@@ -264,13 +272,13 @@
           </label>
           <button onclick="openSkModal('')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition">
             <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
-            <span>Cetak SK Pleno (Word / PDF)</span>
+            <span>Cetak SK Pleno</span>
           </button>
         </div>
       </header>
 
       <main class="p-4 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
-        <!-- 4 KPI CARDS (Gaya Referensi Bersih & Minimalis) -->
+        <!-- 4 KPI CARDS -->
         <section id="sectionDashboard" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex items-center justify-between">
             <div>
@@ -328,9 +336,9 @@
           </button>
         </div>
 
-        <!-- 2-COLUMN WORKSPACE (Kiri: Form Input Cepat | Kanan: Rekap Bulan & Asesor + Tabel Rekap UJK) -->
+        <!-- 2-COLUMN WORKSPACE -->
         <div id="workspaceGrid" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <!-- KOLOM KIRI (4/12): FORM CATAT JADWAL & ASESI (Gaya Referensi "Catat Permohonan") -->
+          <!-- KOLOM KIRI (4/12): FORM CATAT JADWAL & ASESI -->
           <section id="sectionFormInput" class="xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -402,7 +410,7 @@
             </form>
           </section>
 
-          <!-- KOLOM KANAN (8/12): REKAP BULANAN PER ASESOR + TABEL REKAPITULASI UJK -->
+          <!-- KOLOM KANAN (8/12) -->
           <div id="rightWorkspaceCol" class="xl:col-span-8 space-y-5 min-w-0">
 
             <!-- CARD 0: GRAFIK VISUALISASI INTERAKTIF UJK -->
@@ -474,7 +482,7 @@
                 </div>
               </div>
 
-              <!-- Ringkasan Kartu Bulan (Klik bulan untuk memfilter rekap asesor bulan tersebut) -->
+              <!-- Ringkasan Kartu Bulan -->
               <div id="monthlySummaryCards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
 
               <!-- Grafik Rekap Asesor & Tren Bulanan -->
@@ -503,7 +511,7 @@
               <div id="asesorMonthlyTableContainer" class="overflow-x-auto rounded-xl border border-slate-200"></div>
             </section>
 
-            <!-- CARD 2: TABEL REKAPITULASI ASESI & JADWAL TUK (Gaya Referensi + Filter SISFO BNSP) -->
+            <!-- CARD 2: TABEL REKAPITULASI ASESI & JADWAL TUK -->
             <section id="sectionTabelUjk" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -528,7 +536,7 @@
                 </div>
               </div>
 
-              <!-- Filter Bar Modern (Multi-Pilih TUK, Skema, Asesor + Pencarian Cepat) -->
+              <!-- Filter Bar Modern -->
               <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                   <!-- Multi TUK -->
@@ -604,7 +612,7 @@
               <div id="paginationBar" class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs"></div>
             </section>
 
-            <!-- CARD 2B: REKAP DATA UJK GANTI SKEMA / MULTI-SKEMA (NIK SAMA, SKEMA BERBEDA) -->
+            <!-- CARD 2B: REKAP DATA UJK GANTI SKEMA -->
             <section id="sectionGantiSkema" class="bg-white rounded-2xl border border-fuchsia-200/90 shadow-2xs p-5 space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="flex items-center gap-2.5">
@@ -630,7 +638,7 @@
               <div id="gantiSkemaTableContainer" class="overflow-x-auto rounded-xl border border-slate-200"></div>
             </section>
 
-            <!-- CARD 3: MASTER DATA TUK & ASESOR KOMPETENSI (Anti-Typo & Normalisasi Nama) -->
+            <!-- CARD 3: MASTER DATA TUK & ASESOR KOMPETENSI -->
             <section id="sectionMasterData" class="hidden space-y-5">
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <!-- MASTER DATA TUK -->
@@ -713,7 +721,7 @@
                 </div>
               </div>
 
-              <!-- ALAT NORMALISASI / GABUNG EJAAN NAMA LAMA (MERGE TYPO) -->
+              <!-- ALAT NORMALISASI / GABUNG EJAAN NAMA LAMA -->
               <div class="bg-white rounded-2xl border border-amber-200 shadow-2xs p-5 space-y-3">
                 <div class="flex items-center gap-2.5">
                   <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -810,6 +818,91 @@
           </div>
         </div>
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL: LAPORAN SEMESTER SESUAI PEDOMAN BNSP + LAMPIRAN PESERTA -->
+  <div id="bnspSemesterModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-amber-900 via-amber-800 to-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="book-open-check" class="w-4 h-4 text-amber-300"></i>
+            <span>Laporan Semester Pelaksanaan Sertifikasi (Pedoman BNSP)</span>
+          </h3>
+          <p class="text-[11px] text-amber-100 mt-0.5">Otomatis menyusun Bab I–IV &amp; Lampiran Daftar Nama Seluruh Peserta Uji Kompetensi</p>
+        </div>
+        <button onclick="closeBnspSemesterModal()" class="text-amber-200 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs max-h-[84vh] overflow-y-auto custom-scrollbar">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tahun Pelaporan *</label>
+            <select id="bnspLapTahun" onchange="updateBnspSemesterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-slate-50">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Periode Semester BNSP *</label>
+            <select id="bnspLapSemester" onchange="updateBnspSemesterPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-slate-50">
+              <option value="2" selected>Semester II (Juli – Desember)</option>
+              <option value="1">Semester I (Januari – Juni)</option>
+              <option value="ALL">Tahunan / Semua Bulan di Tahun Terpilih</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nomor Surat Pengantar ke BNSP</label>
+            <input id="bnspLapNoSurat" type="text" value="001/LSP-PD RKI/LAP-SEM/XII/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tanggal Surat Laporan</label>
+            <input id="bnspLapTglSurat" type="date" value="2026-12-31" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nomor Lisensi BNSP LSP</label>
+            <input id="bnspLapNoLisensi" type="text" value="BNSP-LSP-2285-ID" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Direktur LSP PD RKI</label>
+            <input id="bnspLapDirektur" type="text" value="RHIVO ESSAY RAMA YUHERMAN" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Ringkasan Kendala &amp; Tindak Lanjut (Bab IV Pedoman BNSP)</label>
+          <textarea id="bnspLapKendala" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">1. Sinkronisasi jadwal pelaksanaan uji kompetensi dengan pengiriman blangko sertifikat BNSP berjalan lancar dengan pemantauan berkala.
+2. Dilakukan kalibrasi rutin bagi asesor kompetensi dan verifikasi berkala kelayakan Tempat Uji Kompetensi (TUK).</textarea>
+        </div>
+
+        <!-- Ringkasan Pratinjau Data yang Masuk ke Laporan Semester -->
+        <div id="bnspPreviewSummaryBox" class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1.5 text-[11px] text-amber-950">
+          <div class="font-extrabold text-amber-900 flex items-center justify-between">
+            <span>Pratinjau Cakupan Data Laporan Semester:</span>
+            <span id="bnspPreviewCountBadge" class="px-2 py-0.5 rounded-full bg-amber-600 text-white font-bold">0 Peserta</span>
+          </div>
+          <div id="bnspPreviewStatsLine" class="text-amber-800">Memuat ringkasan data...</div>
+          <div class="text-[10px] text-amber-700">Dokumen mencakup: Surat Pengantar Ketua BNSP, Bab I Profil LSP, Bab II Rekapitulasi per Skema &amp; TUK, Bab III Kinerja Asesor, Bab IV Evaluasi, serta <strong>Lampiran Daftar Nama Seluruh Peserta Terlampir</strong>.</div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeBnspSemesterModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold">Batal</button>
+          <button type="button" onclick="generateBnspSemesterExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5 shadow-xs">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span>Unduh Rekap Excel BNSP (.xlsx)</span>
+          </button>
+          <button type="button" onclick="generateBnspSemesterWord()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold inline-flex items-center gap-1.5 shadow-xs">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>Unduh Laporan Lengkap Word (.doc)</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1723,7 +1816,6 @@
       if (bc && mapTitle[sectionKey]) bc.textContent = mapTitle[sectionKey];
       if (hdr && mapHeaderTitle[sectionKey]) hdr.textContent = mapHeaderTitle[sectionKey];
 
-      // Sorot tombol menu sidebar yang sedang aktif
       const navButtonMap = {
         'dashboard': 'navDashboard',
         'rekap-asesor': 'navRekapAsesor',
@@ -1742,7 +1834,6 @@
           : 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white text-xs font-medium transition';
       });
 
-      // Tampilkan hanya halaman yang sesuai dengan menu aktif
       const secDashboard = document.getElementById('sectionDashboard');
       const secForm = document.getElementById('sectionFormInput');
       const secCharts = document.getElementById('sectionCharts');
@@ -1762,7 +1853,6 @@
         secCharts?.classList.remove('hidden');
         if (rightCol) rightCol.className = 'xl:col-span-8 space-y-5 min-w-0';
       } else {
-        // Lebarkan kolom kanan menjadi penuh (12 kolom) karena form input kiri disembunyikan
         if (rightCol) rightCol.className = 'xl:col-span-12 space-y-5 min-w-0';
         if (sectionKey === 'rekap-asesor') {
           secRekapAsesor?.classList.remove('hidden');
@@ -1949,6 +2039,16 @@
       const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (m) {
         return `${m[3]}/${m[2]}/${m[1]}`;
+      }
+      return iso || '-';
+    }
+
+    function formatLongDateIndo(val) {
+      const iso = normalizeExcelDate(val);
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      if (m) {
+        return `${parseInt(m[3], 10)} ${months[parseInt(m[2], 10) - 1] || m[2]} ${m[1]}`;
       }
       return iso || '-';
     }
@@ -2251,7 +2351,6 @@
       const kData = rows.map(([, st]) => st.k);
       const bkData = rows.map(([, st]) => st.bk);
 
-      // Sesuaikan tinggi grafik batang horizontal secara otomatis agar 38+ asesor tetap terbaca jelas
       const detailWrap = document.getElementById('chartRekapAsesorDetailWrap');
       if (detailWrap) {
         const dynamicHeight = Math.max(280, rows.length * 26 + 70);
@@ -2285,7 +2384,6 @@
         });
       }
 
-      // Batasi legenda donat menjadi Top 10 Asesor + Lainnya agar rapi & tidak menumpuk
       const topRows = rows.slice(0, 10);
       const othersTotal = rows.slice(10).reduce((acc, [, st]) => acc + st.total, 0);
       const shareLabels = topRows.map(([name]) => name);
@@ -2526,7 +2624,8 @@
                 <th class="px-4 py-3.5 text-center">Jumlah TUK</th>
                 <th class="px-4 py-3.5 text-center">Kompeten (K)</th>
                 <th class="px-4 py-3.5 text-center">Belum Kompeten (BK)</th>
-                <th class="px-4 py-3.5 text-right">Total Asesi</th>
+                <th class="px-4 py-3.5 text-center">Total Asesi</th>
+                <th class="px-4 py-3.5 text-right">Backup Excel</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white">
@@ -2541,7 +2640,13 @@
                     <td class="px-4 py-3.5 text-center"><span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">${tuks.size} TUK</span></td>
                     <td class="px-4 py-3.5 text-center font-bold text-emerald-600">${kCount}</td>
                     <td class="px-4 py-3.5 text-center font-bold text-rose-600">${bkCount}</td>
-                    <td class="px-4 py-3.5 text-right font-extrabold text-slate-900 text-[13px]">${items.length} Asesi</td>
+                    <td class="px-4 py-3.5 text-center font-extrabold text-slate-900 text-[13px]">${items.length} Asesi</td>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                      <button type="button" onclick="exportMonthlyBackupExcel('${escapeHtml(ym)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1.5 transition" title="Unduh backup Excel data asesi bulan ${escapeHtml(formatMonthId(ym))}">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                        <span>Backup Excel</span>
+                      </button>
+                    </td>
                   </tr>`;
               }).join('')}
             </tbody>
@@ -3325,34 +3430,564 @@
       XLSX.writeFile(wb, `Rekap_UJK_LSP_PDRKI_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
+    function exportMonthlyBackupExcel(targetYm = '') {
+      if (typeof XLSX === 'undefined') return;
+      const sourceList = targetYm
+        ? records.filter((r) => (normalizeExcelDate(r.tgl_uji).slice(0, 7) || 'Tanpa Tanggal') === targetYm)
+        : records;
+
+      if (sourceList.length === 0) {
+        showToast('Tidak ada data asesi untuk dibackup.', 'error');
+        return;
+      }
+
+      const mapRowForBackup = (r) => ({
+        NIK: String(r.nik || ''),
+        NAMA: formatAsesiTitleCase(r.nama),
+        NAMA_SKEMA: r.nama_skema || '',
+        NOMOR_BLANGKO: r.nomor_blangko || '',
+        NOMOR_SERTIFIKAT: r.nomor_sertifikat || '',
+        NAMA_ASESOR: r.nama_asesor || '',
+        TUK: r.tuk || '',
+        TGL_UJI: formatDisplayDate(r.tgl_uji),
+        TGL_SK: r.tgl_sk ? formatDisplayDate(r.tgl_sk) : '',
+        HASIL: r.hasil || 'K'
+      });
+
+      const wb = XLSX.utils.book_new();
+
+      if (targetYm) {
+        const ws = XLSX.utils.json_to_sheet(sourceList.map(mapRowForBackup));
+        const safeLabel = formatMonthId(targetYm).replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 31) || 'Backup_Bulan';
+        XLSX.utils.book_append_sheet(wb, ws, safeLabel);
+        XLSX.writeFile(wb, `Backup_Data_Asesi_${safeLabel.replace(/\s+/g, '_')}.xlsx`);
+        showToast(`Backup Excel bulan ${formatMonthId(targetYm)} (${sourceList.length} asesi) berhasil diunduh.`, 'success');
+        return;
+      }
+
+      const byMonth = new Map();
+      sourceList.forEach((r) => {
+        const ym = normalizeExcelDate(r.tgl_uji).slice(0, 7) || 'Tanpa_Tanggal';
+        if (!byMonth.has(ym)) byMonth.set(ym, []);
+        byMonth.get(ym).push(r);
+      });
+
+      const sortedMonths = Array.from(byMonth.keys()).sort();
+      const summaryRows = sortedMonths.map((ym, idx) => {
+        const items = byMonth.get(ym);
+        const kCount = items.filter((i) => (i.hasil || 'K') === 'K').length;
+        const bkCount = items.filter((i) => i.hasil === 'BK').length;
+        const tuks = new Set(items.map((i) => i.tuk).filter(Boolean)).size;
+        return {
+          NO: idx + 1,
+          PERIODE_BULAN: formatMonthId(ym),
+          JUMLAH_TUK: tuks,
+          KOMPETEN_K: kCount,
+          BELUM_KOMPETEN_BK: bkCount,
+          TOTAL_ASESI: items.length
+        };
+      });
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Ringkasan_Per_Bulan');
+
+      sortedMonths.forEach((ym) => {
+        const items = byMonth.get(ym);
+        const sheetName = formatMonthId(ym).replace(/[\\/?*\[\]:]/g, '').slice(0, 31) || ym.slice(0, 31);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(items.map(mapRowForBackup)), sheetName);
+      });
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Backup_Data_Asesi_Per_Bulan_LSP_PDRKI_${dateTag}.xlsx`);
+      showToast(`Backup Excel (${sortedMonths.length} bulan, total ${sourceList.length} asesi) berhasil diunduh.`, 'success');
+    }
+
     function exportGantiSkemaExcel() {
       if (typeof XLSX === 'undefined') return;
       const byNik = new Map();
       records.forEach((r) => {
-        const k = normalizeNikKey(r.nik);
-        if (!k) return;
-        if (!byNik.has(k)) byNik.set(k, []);
-        byNik.get(k).push(r);
+        const cleanNik = normalizeNikKey(r.nik);
+        if (!cleanNik) return;
+        if (!byNik.has(cleanNik)) byNik.set(cleanNik, []);
+        byNik.get(cleanNik).push(r);
       });
+
       const rows = [];
-      byNik.forEach((list) => {
-        const distinct = new Set(list.map((i) => normalizeSkemaKey(i.nama_skema)));
-        if (distinct.size > 1) {
-          list.forEach((item) => rows.push({
-            NIK: item.nik,
-            NAMA_ASESI: formatAsesiTitleCase(item.nama),
-            SKEMA: item.nama_skema,
-            TUK: item.tuk,
-            ASESOR: item.nama_asesor,
-            TGL_UJI: formatDisplayDate(item.tgl_uji),
-            HASIL: item.hasil
-          }));
+      let no = 1;
+      byNik.forEach((list, nik) => {
+        const distinctSkemas = new Set(list.map((i) => normalizeSkemaKey(i.nama_skema)));
+        if (distinctSkemas.size > 1) {
+          list.forEach((h) => {
+            rows.push({
+              NO: no++,
+              NIK: nik,
+              NAMA: formatAsesiTitleCase(h.nama),
+              NAMA_SKEMA: h.nama_skema,
+              TUK: h.tuk,
+              TGL_UJI: formatDisplayDate(h.tgl_uji),
+              NOMOR_BLANGKO: h.nomor_blangko || '',
+              NOMOR_SERTIFIKAT: h.nomor_sertifikat || '',
+              HASIL: h.hasil || 'K'
+            });
+          });
         }
       });
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'UJK_Ganti_Skema');
       XLSX.writeFile(wb, `Rekap_UJK_Ganti_Skema_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    // =========================================================================
+    // LAPORAN SEMESTER SESUAI PEDOMAN BNSP + LAMPIRAN PESERTA TERLAMPIR
+    // =========================================================================
+    function openBnspSemesterModal() {
+      const activeYear = getCloudSettings().year || '2026';
+      const yrSel = document.getElementById('bnspLapTahun');
+      if (yrSel) yrSel.value = activeYear;
+      updateBnspSemesterPreview();
+      document.getElementById('bnspSemesterModal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeBnspSemesterModal() {
+      document.getElementById('bnspSemesterModal')?.classList.add('hidden');
+    }
+
+    function getBnspSemesterScopedRecords() {
+      const year = document.getElementById('bnspLapTahun')?.value || '2026';
+      const sem = document.getElementById('bnspLapSemester')?.value || '2';
+
+      const list = records.filter((r) => {
+        const iso = normalizeExcelDate(r.tgl_uji);
+        if (!iso.startsWith(year)) return false;
+        if (sem === 'ALL') return true;
+        const m = parseInt(iso.slice(5, 7), 10);
+        if (sem === '1') return m >= 1 && m <= 6;
+        if (sem === '2') return m >= 7 && m <= 12;
+        return true;
+      }).sort((a, b) => {
+        const dCmp = normalizeExcelDate(a.tgl_uji).localeCompare(normalizeExcelDate(b.tgl_uji));
+        if (dCmp !== 0) return dCmp;
+        const tCmp = (a.tuk || '').localeCompare(b.tuk || '');
+        if (tCmp !== 0) return tCmp;
+        return formatAsesiTitleCase(a.nama).localeCompare(formatAsesiTitleCase(b.nama));
+      });
+
+      const semLabel = sem === '1'
+        ? `Semester I (Januari – Juni ${year})`
+        : sem === '2'
+          ? `Semester II (Juli – Desember ${year})`
+          : `Tahun Pelaporan ${year} (Januari – Desember ${year})`;
+
+      return { year, sem, semLabel, list };
+    }
+
+    function updateBnspSemesterPreview() {
+      const { semLabel, list } = getBnspSemesterScopedRecords();
+      const kCount = list.filter((i) => (i.hasil || 'K') === 'K').length;
+      const bkCount = list.filter((i) => i.hasil === 'BK').length;
+      const skemaCount = new Set(list.map((i) => i.nama_skema).filter(Boolean)).size;
+      const tukCount = new Set(list.map((i) => i.tuk).filter(Boolean)).size;
+      const asrCount = new Set(list.map((i) => i.nama_asesor).filter(Boolean)).size;
+
+      const badge = document.getElementById('bnspPreviewCountBadge');
+      const statsLine = document.getElementById('bnspPreviewStatsLine');
+      if (badge) badge.textContent = `${list.length} Peserta`;
+      if (statsLine) {
+        statsLine.textContent = `${semLabel}: ${kCount} Kompeten (K), ${bkCount} Belum Kompeten (BK) • ${skemaCount} Skema • ${tukCount} TUK • ${asrCount} Asesor.`;
+      }
+    }
+
+    function buildBnspAggregations(list) {
+      const bySkema = new Map();
+      const byTuk = new Map();
+      const byAsesor = new Map();
+      const byBulan = new Map();
+
+      list.forEach((r) => {
+        const isK = (r.hasil || 'K') === 'K';
+        const sk = r.nama_skema || 'Lainnya';
+        if (!bySkema.has(sk)) bySkema.set(sk, { k: 0, bk: 0, total: 0, sertTerbit: 0 });
+        const sObj = bySkema.get(sk);
+        sObj.total++;
+        if (isK) sObj.k++; else sObj.bk++;
+        if (String(r.nomor_sertifikat || '').trim()) sObj.sertTerbit++;
+
+        const tuk = r.tuk || 'Belum Ditentukan';
+        if (!byTuk.has(tuk)) byTuk.set(tuk, { k: 0, bk: 0, total: 0, jadwalSet: new Set() });
+        const tObj = byTuk.get(tuk);
+        tObj.total++;
+        if (isK) tObj.k++; else tObj.bk++;
+        tObj.jadwalSet.add(normalizeExcelDate(r.tgl_uji));
+
+        const asr = r.nama_asesor || 'Belum Ditentukan';
+        if (!byAsesor.has(asr)) byAsesor.set(asr, { k: 0, bk: 0, total: 0, tukSet: new Set() });
+        const aObj = byAsesor.get(asr);
+        aObj.total++;
+        if (isK) aObj.k++; else aObj.bk++;
+        if (r.tuk) aObj.tukSet.add(r.tuk);
+
+        const ym = normalizeExcelDate(r.tgl_uji).slice(0, 7) || 'Lainnya';
+        if (!byBulan.has(ym)) byBulan.set(ym, { k: 0, bk: 0, total: 0, tukSet: new Set() });
+        const bObj = byBulan.get(ym);
+        bObj.total++;
+        if (isK) bObj.k++; else bObj.bk++;
+        if (r.tuk) bObj.tukSet.add(r.tuk);
+      });
+
+      return { bySkema, byTuk, byAsesor, byBulan };
+    }
+
+    function generateBnspSemesterExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const { year, sem, semLabel, list } = getBnspSemesterScopedRecords();
+      if (list.length === 0) {
+        showToast(`Tidak ada data peserta pada ${semLabel}.`, 'error');
+        return;
+      }
+
+      const { bySkema, byTuk, byAsesor } = buildBnspAggregations(list);
+      const wb = XLSX.utils.book_new();
+
+      const skemaRows = Array.from(bySkema.entries()).map(([sk, st], idx) => ({
+        NO: idx + 1,
+        SKEMA_SERTIFIKASI: sk,
+        KOMPETEN_K: st.k,
+        BELUM_KOMPETEN_BK: st.bk,
+        TOTAL_PESERTA: st.total,
+        SERTIFIKAT_TERBIT: st.sertTerbit
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(skemaRows), '1_Rekap_Per_Skema');
+
+      const tukRows = Array.from(byTuk.entries()).map(([tuk, st], idx) => ({
+        NO: idx + 1,
+        NAMA_TUK: tuk,
+        FREKUENSI_UJK: st.jadwalSet.size,
+        KOMPETEN_K: st.k,
+        BELUM_KOMPETEN_BK: st.bk,
+        TOTAL_PESERTA: st.total
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tukRows), '2_Rekap_Per_TUK');
+
+      const asrRows = Array.from(byAsesor.entries())
+        .sort((a, b) => b[1].total - a[1].total)
+        .map(([asr, st], idx) => ({
+          NO: idx + 1,
+          NAMA_ASESOR_KOMPETENSI: asr,
+          JUMLAH_TUK: st.tukSet.size,
+          KOMPETEN_K: st.k,
+          BELUM_KOMPETEN_BK: st.bk,
+          TOTAL_ASESI_DIUJI: st.total
+        }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(asrRows), '3_Rekap_Kinerja_Asesor');
+
+      const pesertaRows = list.map((r, idx) => ({
+        NO: idx + 1,
+        NIK: String(r.nik || ''),
+        NAMA_LENGKAP_PESERTA: formatAsesiTitleCase(r.nama),
+        SKEMA_SERTIFIKASI: r.nama_skema || '',
+        NOMOR_BLANGKO: r.nomor_blangko || '',
+        NOMOR_SERTIFIKAT: r.nomor_sertifikat || '',
+        NAMA_TUK: r.tuk || '',
+        NAMA_ASESOR: r.nama_asesor || '',
+        TANGGAL_UJI: formatDisplayDate(r.tgl_uji),
+        TANGGAL_SK_PLENO: r.tgl_sk ? formatDisplayDate(r.tgl_sk) : '',
+        HASIL_UJI: r.hasil || 'K'
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pesertaRows), '4_Lampiran_Daftar_Peserta');
+
+      XLSX.writeFile(wb, `Laporan_Semester_${sem}_${year}_Pedoman_BNSP_LSP_PDRKI.xlsx`);
+      showToast(`File Excel Laporan Semester BNSP (${list.length} peserta) berhasil diunduh.`, 'success');
+    }
+
+    function generateBnspSemesterWord() {
+      const { year, sem, semLabel, list } = getBnspSemesterScopedRecords();
+      if (list.length === 0) {
+        showToast(`Tidak ada data peserta pada ${semLabel}.`, 'error');
+        return;
+      }
+
+      const noSurat = document.getElementById('bnspLapNoSurat')?.value || `001/LSP-PD RKI/LAP-SEM/XII/${year}`;
+      const tglSurat = formatLongDateIndo(document.getElementById('bnspLapTglSurat')?.value || `${year}-12-31`);
+      const noLisensi = document.getElementById('bnspLapNoLisensi')?.value || 'BNSP-LSP-2285-ID';
+      const direktur = document.getElementById('bnspLapDirektur')?.value || 'RHIVO ESSAY RAMA YUHERMAN';
+      const kendalaText = document.getElementById('bnspLapKendala')?.value || '';
+
+      const kTotal = list.filter((i) => (i.hasil || 'K') === 'K').length;
+      const bkTotal = list.filter((i) => i.hasil === 'BK').length;
+      const sertTotal = list.filter((i) => String(i.nomor_sertifikat || '').trim()).length;
+      const { bySkema, byTuk, byAsesor, byBulan } = buildBnspAggregations(list);
+
+      const skemaRowsHtml = Array.from(bySkema.entries()).map(([sk, st], idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${escapeHtml(sk)}</td>
+          <td style="text-align:center;">${st.k}</td>
+          <td style="text-align:center;">${st.bk}</td>
+          <td style="text-align:center;font-weight:bold;">${st.total}</td>
+          <td style="text-align:center;">${st.sertTerbit}</td>
+        </tr>`).join('');
+
+      const bulanRowsHtml = Array.from(byBulan.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([ym, st], idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${escapeHtml(formatMonthId(ym))}</td>
+          <td style="text-align:center;">${st.tukSet.size}</td>
+          <td style="text-align:center;">${st.k}</td>
+          <td style="text-align:center;">${st.bk}</td>
+          <td style="text-align:center;font-weight:bold;">${st.total}</td>
+        </tr>`).join('');
+
+      const tukRowsHtml = Array.from(byTuk.entries()).map(([tuk, st], idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${escapeHtml(tuk)}</td>
+          <td style="text-align:center;">${st.jadwalSet.size}</td>
+          <td style="text-align:center;">${st.k}</td>
+          <td style="text-align:center;">${st.bk}</td>
+          <td style="text-align:center;font-weight:bold;">${st.total}</td>
+        </tr>`).join('');
+
+      const asesorRowsHtml = Array.from(byAsesor.entries())
+        .sort((a, b) => b[1].total - a[1].total)
+        .map(([asr, st], idx) => `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${escapeHtml(asr)}</td>
+            <td style="text-align:center;">${st.tukSet.size}</td>
+            <td style="text-align:center;">${st.k}</td>
+            <td style="text-align:center;">${st.bk}</td>
+            <td style="text-align:center;font-weight:bold;">${st.total}</td>
+          </tr>`).join('');
+
+      const lampiranPesertaHtml = list.map((r, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="mso-number-format:'\\@';">${escapeHtml(r.nik || '-')}</td>
+          <td>${escapeHtml(formatAsesiTitleCase(r.nama))}</td>
+          <td>${escapeHtml(r.nama_skema || '-')}</td>
+          <td>${escapeHtml(r.nomor_blangko || '-')}</td>
+          <td>${escapeHtml(r.nomor_sertifikat || '-')}</td>
+          <td>${escapeHtml(r.tuk || '-')}</td>
+          <td>${escapeHtml(r.nama_asesor || '-')}</td>
+          <td style="text-align:center;">${escapeHtml(formatDisplayDate(r.tgl_uji))}</td>
+          <td style="text-align:center;font-weight:bold;">${escapeHtml(r.hasil || 'K')}</td>
+        </tr>`).join('');
+
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+        <head>
+          <meta charset='utf-8'>
+          <title>Laporan Semester BNSP - ${escapeHtml(semLabel)}</title>
+          <style>
+            @page { size: A4 portrait; margin: 2cm 1.8cm 2cm 1.8cm; }
+            @page LandscapeSection { size: A4 landscape; margin: 1.5cm; }
+            div.LandscapeSection { page: LandscapeSection; }
+            body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.45; color: #111; }
+            h1, h2, h3, h4 { margin: 0; }
+            table.data { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; font-size: 9.5pt; }
+            table.data th { background-color: #1e293b; color: #ffffff; font-weight: bold; padding: 6px 5px; border: 1px solid #334155; }
+            table.data td { padding: 5px; border: 1px solid #94a3b8; vertical-align: top; }
+            .page-break { page-break-before: always; }
+          </style>
+        </head>
+        <body>
+          <!-- KOP SURAT RESMI -->
+          <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 16px; text-align: center;">
+            <div style="font-size: 14pt; font-weight: bold; letter-spacing: 0.5px;">LEMBAGA SERTIFIKASI PROFESI (LSP)</div>
+            <div style="font-size: 15pt; font-weight: bold; color: #1e3a8a;">PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA</div>
+            <div style="font-size: 9.5pt;">Nomor Lisensi BNSP: <strong>${escapeHtml(noLisensi)}</strong></div>
+            <div style="font-size: 9pt; color: #334155;">Sekretariat: Kabupaten Cilacap, Provinsi Jawa Tengah • Email: lsp.pdrki@gmail.com</div>
+          </div>
+
+          <!-- SURAT PENGANTAR KE KETUA BNSP -->
+          <table style="width: 100%; font-size: 11pt; margin-bottom: 14px;">
+            <tr>
+              <td style="width: 15%;">Nomor</td>
+              <td style="width: 2%;">:</td>
+              <td style="width: 48%;">${escapeHtml(noSurat)}</td>
+              <td style="width: 35%; text-align: right;">Cilacap, ${escapeHtml(tglSurat)}</td>
+            </tr>
+            <tr>
+              <td>Lampiran</td>
+              <td>:</td>
+              <td colspan="2">1 (Satu) Berkas Laporan &amp; Daftar Nama Peserta Uji Kompetensi (${list.length} Asesi)</td>
+            </tr>
+            <tr>
+              <td>Perihal</td>
+              <td>:</td>
+              <td colspan="2"><strong>Laporan Pelaksanaan Sertifikasi Kompetensi ${escapeHtml(semLabel)}</strong></td>
+            </tr>
+          </table>
+
+          <p style="margin-bottom: 12px;">
+            Kepada Yth.<br/>
+            <strong>Ketua Badan Nasional Sertifikasi Profesi (BNSP)</strong><br/>
+            Jl. MT. Haryono Kav. 52, Pancoran, Jakarta Selatan 12770<br/>
+            Di Tempat
+          </p>
+
+          <p style="text-align: justify;">
+            Dengan hormat,<br/>
+            Sesuai dengan Pedoman Badan Nasional Sertifikasi Profesi (BNSP) tentang Pelaporan Pelaksanaan Kegiatan Sertifikasi Kompetensi oleh Lembaga Sertifikasi Profesi (LSP), bersama ini kami sampaikan <strong>Laporan Pelaksanaan Sertifikasi Kompetensi ${escapeHtml(semLabel)}</strong> pada <strong>LSP Pekerja Domestik Ratu Kompetensi Indonesia</strong> lengkap beserta rekapitulasi skema, Tempat Uji Kompetensi (TUK), asesor kompetensi, dan lampiran daftar nama seluruh peserta uji kompetensi.
+          </p>
+
+          <p style="text-align: justify;">
+            Demikian laporan berkala ini kami sampaikan sebagai bentuk pertanggungjawaban dan pemenuhan ketentuan lisensi BNSP. Atas perhatian dan pembinaan Bapak/Ibu Ketua BNSP, kami ucapkan terima kasih.
+          </p>
+
+          <table style="width: 100%; margin-top: 24px;">
+            <tr>
+              <td style="width: 55%;"></td>
+              <td style="width: 45%; text-align: center;">
+                Hormat kami,<br/>
+                <strong>LSP Pekerja Domestik Ratu Kompetensi Indonesia</strong><br/><br/><br/><br/>
+                <u><strong>${escapeHtml(direktur)}</strong></u><br/>
+                Direktur
+              </td>
+            </tr>
+          </table>
+
+          <!-- HALAMAN LAPORAN INTI SESUAI PEDOMAN BNSP -->
+          <div class="page-break"></div>
+          <div style="text-align: center; margin-bottom: 16px;">
+            <h2 style="font-size: 13pt; text-transform: uppercase;">LAPORAN PELAKSANAAN SERTIFIKASI KOMPETENSI</h2>
+            <h3 style="font-size: 12pt; color: #1e3a8a;">${escapeHtml(semLabel.toUpperCase())}</h3>
+            <div style="font-size: 10pt;">LSP Pekerja Domestik Ratu Kompetensi Indonesia (${escapeHtml(noLisensi)})</div>
+          </div>
+
+          <h4 style="font-size: 11pt; margin-top: 12px;">BAB I. PENDAHULUAN &amp; IDENTITAS LSP</h4>
+          <table class="data">
+            <tr><td style="width: 35%; font-weight: bold;">Nama Lembaga Sertifikasi Profesi</td><td>LSP Pekerja Domestik Ratu Kompetensi Indonesia (LSP PD RKI)</td></tr>
+            <tr><td style="font-weight: bold;">Nomor Lisensi BNSP</td><td>${escapeHtml(noLisensi)}</td></tr>
+            <tr><td style="font-weight: bold;">Periode Pelaporan</td><td>${escapeHtml(semLabel)}</td></tr>
+            <tr><td style="font-weight: bold;">Total Peserta Uji Kompetensi</td><td><strong>${list.length} Asesi</strong> (${kTotal} Kompeten / ${bkTotal} Belum Kompeten)</td></tr>
+            <tr><td style="font-weight: bold;">Total Sertifikat Terbit / Bernomor</td><td>${sertTotal} Sertifikat</td></tr>
+            <tr><td style="font-weight: bold;">Jumlah Skema / TUK / Asesor Aktif</td><td>${bySkema.size} Skema • ${byTuk.size} TUK • ${byAsesor.size} Asesor Kompetensi</td></tr>
+          </table>
+
+          <h4 style="font-size: 11pt; margin-top: 14px;">BAB II. REKAPITULASI PELAKSANAAN UJI KOMPETENSI</h4>
+          <p style="margin: 4px 0;"><strong>A. Rekapitulasi Berdasarkan Skema Sertifikasi</strong></p>
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width: 35px;">No</th>
+                <th>Nama Skema Sertifikasi</th>
+                <th style="width: 85px;">Kompeten (K)</th>
+                <th style="width: 85px;">Belum Komp. (BK)</th>
+                <th style="width: 85px;">Total Peserta</th>
+                <th style="width: 95px;">Sertifikat Terbit</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${skemaRowsHtml}
+              <tr style="background:#f1f5f9;font-weight:bold;">
+                <td colspan="2" style="text-align:right;">TOTAL KESELURUHAN</td>
+                <td style="text-align:center;">${kTotal}</td>
+                <td style="text-align:center;">${bkTotal}</td>
+                <td style="text-align:center;">${list.length}</td>
+                <td style="text-align:center;">${sertTotal}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p style="margin: 8px 0 4px 0;"><strong>B. Rekapitulasi Perkembangan Pelaksanaan per Bulan</strong></p>
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width: 35px;">No</th>
+                <th>Periode Bulan</th>
+                <th style="width: 85px;">Jumlah TUK</th>
+                <th style="width: 85px;">Kompeten (K)</th>
+                <th style="width: 85px;">Belum Komp. (BK)</th>
+                <th style="width: 95px;">Total Asesi</th>
+              </tr>
+            </thead>
+            <tbody>${bulanRowsHtml}</tbody>
+          </table>
+
+          <p style="margin: 8px 0 4px 0;"><strong>C. Rekapitulasi Pelaksanaan Berdasarkan Tempat Uji Kompetensi (TUK)</strong></p>
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width: 35px;">No</th>
+                <th>Nama Tempat Uji Kompetensi (TUK)</th>
+                <th style="width: 85px;">Frekuensi UJK</th>
+                <th style="width: 85px;">Kompeten (K)</th>
+                <th style="width: 85px;">Belum Komp. (BK)</th>
+                <th style="width: 95px;">Total Peserta</th>
+              </tr>
+            </thead>
+            <tbody>${tukRowsHtml}</tbody>
+          </table>
+
+          <h4 style="font-size: 11pt; margin-top: 14px;">BAB III. REKAPITULASI PENUGASAN ASESOR KOMPETENSI</h4>
+          <table class="data">
+            <thead>
+              <tr>
+                <th style="width: 35px;">No</th>
+                <th>Nama Asesor Kompetensi</th>
+                <th style="width: 85px;">Jumlah TUK</th>
+                <th style="width: 85px;">Kompeten (K)</th>
+                <th style="width: 85px;">Belum Komp. (BK)</th>
+                <th style="width: 95px;">Total Asesi</th>
+              </tr>
+            </thead>
+            <tbody>${asesorRowsHtml}</tbody>
+          </table>
+
+          <h4 style="font-size: 11pt; margin-top: 14px;">BAB IV. KENDALA, EVALUASI, DAN RENCANA TINDAK LANJUT</h4>
+          <p style="text-align: justify; white-space: pre-line; margin-top: 4px;">${escapeHtml(kendalaText)}</p>
+
+          <!-- LAMPIRAN LANDSCAPE: DAFTAR NAMA SELURUH PESERTA UJI KOMPETENSI -->
+          <div class="LandscapeSection page-break">
+            <div style="text-align: center; margin-bottom: 10px;">
+              <h3 style="font-size: 12pt; text-transform: uppercase;">LAMPIRAN: DAFTAR NAMA PESERTA UJI KOMPETENSI</h3>
+              <div style="font-size: 10pt;">LSP Pekerja Domestik Ratu Kompetensi Indonesia • ${escapeHtml(semLabel)} (Total: ${list.length} Peserta)</div>
+            </div>
+            <table class="data" style="font-size: 8.5pt;">
+              <thead>
+                <tr>
+                  <th style="width: 28px;">No</th>
+                  <th style="width: 110px;">NIK</th>
+                  <th>Nama Lengkap Peserta</th>
+                  <th>Skema Sertifikasi</th>
+                  <th>No. Blangko</th>
+                  <th>No. Sertifikat</th>
+                  <th>Nama TUK</th>
+                  <th>Nama Asesor</th>
+                  <th style="width: 68px;">Tgl Uji</th>
+                  <th style="width: 42px;">Hasil</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${lampiranPesertaHtml}
+              </tbody>
+            </table>
+
+            <table style="width: 100%; margin-top: 18px; font-size: 10pt;">
+              <tr>
+                <td style="width: 65%;"></td>
+                <td style="width: 35%; text-align: center;">
+                  Cilacap, ${escapeHtml(tglSurat)}<br/>
+                  Direktur LSP Pekerja Domestik Ratu Kompetensi Indonesia,<br/><br/><br/><br/>
+                  <u><strong>${escapeHtml(direktur)}</strong></u>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </body>
+        </html>`;
+
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Semester_${sem}_${year}_Pedoman_BNSP_LSP_PDRKI.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeBnspSemesterModal();
+      showToast(`Laporan Semester BNSP (${list.length} peserta terlampir) berhasil diunduh dalam format Word (.doc).`, 'success');
     }
 
     function exportAsesorMonthlyExcel() {
@@ -3621,7 +4256,6 @@
 
     function initDesktopPwaCapabilities() {
       try {
-        // Ikon Shortcut Desktop: Tumpukan Berkas Merah & Biru
         const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="redDoc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient><linearGradient id="blueDoc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bgGrad)"/><rect x="116" y="136" width="244" height="284" rx="26" transform="rotate(-7 238 278)" fill="url(#redDoc)"/><rect x="152" y="116" width="244" height="284" rx="26" transform="rotate(4 274 258)" fill="url(#blueDoc)"/><rect x="144" y="100" width="236" height="276" rx="24" fill="#ffffff"/><path d="M180 156h124M180 202h164M180 248h164M180 294h108" stroke="#1e3a8a" stroke-width="20" stroke-linecap="round"/><circle cx="332" cy="316" r="34" fill="#e11d48"/><path d="M318 316l10 10 20-22" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
         const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
 
@@ -3734,7 +4368,6 @@
     document.addEventListener('fullscreenchange', updateFullscreenButtonState);
     document.addEventListener('webkitfullscreenchange', updateFullscreenButtonState);
 
-    // Tutup menu dropdown filter/drive otomatis saat mengklik di luar area dropdown
     document.addEventListener('click', (e) => {
       const wrappers = [
         { wrap: 'dropdownTukWrapper', menu: 'menuMultiTuk' },
