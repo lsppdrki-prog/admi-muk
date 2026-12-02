@@ -39,11 +39,11 @@
           </div>
         </div>
         <p class="text-[11px] text-slate-300 mt-3 leading-relaxed">
-          Masuk menggunakan akun resmi admin <strong>lsp.pdrki@gmail.com</strong>. Sinkronisasi ke Google Sheets dilakukan secara manual melalui tombol <strong>Sinkron Google Sheet</strong> di dalam dashboard.
+          Masuk menggunakan akun admin <strong>lsp.pdrki@gmail.com</strong>. Untuk sinkronisasi antar perangkat, masukkan tautan Google Sheet / Apps Script secara manual pada menu <strong>Sinkron Google Sheet</strong>.
         </p>
       </div>
 
-      <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4 text-xs">
+      <form id="adminLoginForm" onsubmit="return handleAdminLogin(event)" class="p-6 space-y-4 text-xs">
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Email Akun Admin *</label>
           <input id="loginAdminEmail" type="email" required value="lsp.pdrki@gmail.com" placeholder="lsp.pdrki@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-bold text-slate-800" />
@@ -52,7 +52,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Password Admin *</label>
-            <input id="loginAdminPassword" type="password" required placeholder="Masukkan password admin..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-semibold" />
+            <input id="loginAdminPassword" type="password" required placeholder="Masukkan password..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-semibold" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tahun Data</label>
@@ -69,7 +69,7 @@
 
         <button type="submit" id="btnLoginSubmit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-md transition">
           <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>Masuk ke Admin Panel LSP</span>
+          <span>Masuk</span>
         </button>
 
         <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 text-center">
@@ -940,17 +940,17 @@
         <div>
           <h3 class="text-sm font-bold flex items-center gap-2">
             <i data-lucide="cloud" class="w-4 h-4 text-emerald-400"></i>
-            <span>Sinkronisasi Manual Google Apps Script &amp; Google Sheets</span>
+            <span>Sinkronisasi Manual Antar Perangkat (Google Sheet)</span>
           </h3>
-          <p class="text-[11px] text-emerald-200 mt-0.5">Terautentikasi sebagai <strong>lsp.pdrki@gmail.com</strong> (Skala 24.000+ Data/Tahun)</p>
+          <p class="text-[11px] text-emerald-200 mt-0.5">Tempel link Google Sheet / Apps Script secara manual untuk sinkronisasi antar laptop/PC</p>
         </div>
         <button onclick="closeCloudSyncModal()" class="text-emerald-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-4 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Web App URL Google Apps Script (/exec)</label>
-            <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]" />
+            <label class="block font-bold text-slate-700 mb-1">Link Google Sheet / Web App Apps Script *</label>
+            <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec atau link Google Sheet" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]" />
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Tahun Sheet Aktif</label>
@@ -965,31 +965,31 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Akun Admin Terhubung</label>
+            <label class="block font-bold text-slate-700 mb-1">Akun Admin</label>
             <input id="cfgGasEmail" type="email" readonly value="lsp.pdrki@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 font-bold text-slate-700" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Password Admin Google Apps Script</label>
-            <input id="cfgGasPassword" type="password" placeholder="Masukkan password admin..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            <label class="block font-bold text-slate-700 mb-1">Kunci / Password Sinkronisasi</label>
+            <input id="cfgGasPassword" type="password" placeholder="Password admin..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
           </div>
         </div>
 
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-[11px] text-slate-600">
-          <div><strong>Mode Sinkronisasi:</strong> <span id="modalCloudStatusText" class="font-bold text-slate-800">Manual (Klik Pull / Push saat siap)</span></div>
+          <div><strong>Status Link:</strong> <span id="modalCloudStatusText" class="font-bold text-slate-800">Belum diisi (Isi manual untuk sinkron antar perangkat)</span></div>
           <div><strong>Sinkronisasi Terakhir:</strong> <span id="modalLastSyncText">-</span></div>
-          <div class="text-slate-400">Pastikan deployment Google Apps Script diatur ke <em>Execute as: Me</em> dan <em>Who has access: Anyone</em>.</div>
+          <div class="text-slate-400">Gunakan <strong>Kirim ke Sheet (Push)</strong> di perangkat pertama, lalu tempel link yang sama &amp; klik <strong>Tarik Data (Pull)</strong> di perangkat kedua.</div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="saveCloudConfigOnly()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
-            Simpan URL
+            Simpan Link
           </button>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="pullFromGoogleSheets(true)" id="btnPullCloud" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold inline-flex items-center gap-1.5">
               <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
               <span>Tarik Data (Pull)</span>
             </button>
-            <button type="button" onclick="pushToGoogleSheets()" id="btnPushCloud" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5">
+            <button type="button" onclick="pushToGoogleSheets(false)" id="btnPushCloud" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5">
               <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
               <span>Kirim ke Sheet (Push)</span>
             </button>
@@ -1009,7 +1009,7 @@
     const DRIVE_LINKS_KEY = 'sip_lsp_pdrki_drive_links_v1';
     const CLOUD_URL_KEY = 'sip_lsp_pdrki_gas_url_v1';
     const CLOUD_YEAR_KEY = 'sip_lsp_pdrki_gas_year_v1';
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx5GnTqpKyd-3iiDWDBFBHSWumX502yzBtJzbLw00Uo/exec';
+    const DEFAULT_GAS_URL = '';
     const ALLOWED_ADMIN_EMAIL = 'lsp.pdrki@gmail.com';
     const SESSION_EMAIL_KEY = 'sip_lsp_pdrki_session_email_v1';
     const SESSION_PASS_KEY = 'sip_lsp_pdrki_session_pass_v1';
@@ -1076,7 +1076,7 @@
     }
 
     function getCloudSettings() {
-      let rawUrl = (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_GAS_URL).trim();
+      let rawUrl = (localStorage.getItem(CLOUD_URL_KEY) || '').trim();
       if (rawUrl.endsWith('/dev')) {
         rawUrl = rawUrl.replace(/\/dev$/, '/exec');
       }
@@ -1095,7 +1095,7 @@
       const yearSelect = document.getElementById('cfgGasYear');
       const emailInput = document.getElementById('cfgGasEmail');
       const passInput = document.getElementById('cfgGasPassword');
-      if (urlInput) urlInput.value = cfg.url || DEFAULT_GAS_URL;
+      if (urlInput) urlInput.value = cfg.url || '';
       if (yearSelect) yearSelect.value = cfg.year || '2026';
       if (emailInput) emailInput.value = cfg.email || ALLOWED_ADMIN_EMAIL;
       if (passInput && cfg.password) passInput.value = cfg.password;
@@ -1128,14 +1128,14 @@
       const modalLast = document.getElementById('modalLastSyncText');
       if (yearBadge) yearBadge.textContent = cfg.year || '2026';
       if (badgeEl) {
-        if (cfg.url && cfg.password) {
-          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Auto-Sync Cloud Aktif</span>';
+        if (cfg.url) {
+          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Sinkron Manual Siap</span>';
         } else {
-          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mode Lokal Siap</span>';
+          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mode Lokal</span>';
         }
       }
       if (modalStatus) {
-        modalStatus.textContent = cfg.url ? `Terhubung ke Google Apps Script (Sheet ${cfg.year})` : 'Belum diatur';
+        modalStatus.textContent = cfg.url ? `Link tersimpan (${cfg.year}) — Siap Pull / Push manual` : 'Belum diisi (Masukkan link Google Sheet / Apps Script secara manual)';
       }
       if (modalLast) modalLast.textContent = lastSync;
     }
@@ -1144,20 +1144,15 @@
       const rawUrl = (document.getElementById('cfgGasUrl')?.value || '').trim().replace(/\/dev$/, '/exec');
       const year = (document.getElementById('cfgGasYear')?.value || '2026').trim();
       const pass = (document.getElementById('cfgGasPassword')?.value || '').trim();
-      if (rawUrl) localStorage.setItem(CLOUD_URL_KEY, rawUrl);
+      localStorage.setItem(CLOUD_URL_KEY, rawUrl);
       if (year) localStorage.setItem(CLOUD_YEAR_KEY, year);
       if (pass) sessionStorage.setItem(SESSION_PASS_KEY, pass);
       updateCloudStatusIndicators();
-      showToast('Konfigurasi Google Apps Script tersimpan.', 'success');
+      showToast('Link Google Sheet & konfigurasi berhasil disimpan.', 'success');
     }
 
     function scheduleAutoCloudSync() {
-      const cfg = getCloudSettings();
-      if (!cfg.url || !cfg.password) return;
-      if (autoSyncTimer) clearTimeout(autoSyncTimer);
-      autoSyncTimer = setTimeout(() => {
-        pushToGoogleSheets(true);
-      }, 1500);
+      // Sinkronisasi dilakukan secara manual lewat tombol Sinkron Google Sheet (Pull / Push)
     }
 
     async function pullFromGoogleSheets(showNotification = true) {
@@ -1165,12 +1160,16 @@
       const urlInput = document.getElementById('cfgGasUrl')?.value.trim();
       const yearInput = document.getElementById('cfgGasYear')?.value.trim();
       const passInput = document.getElementById('cfgGasPassword')?.value.trim();
-      const targetUrl = (urlInput || cfg.url || DEFAULT_GAS_URL).replace(/\/dev$/, '/exec');
+      const targetUrl = (urlInput !== undefined ? urlInput : cfg.url).replace(/\/dev$/, '/exec');
       const targetYear = yearInput || cfg.year || '2026';
       const targetPass = passInput || cfg.password;
 
-      if (!targetUrl || !targetPass) {
-        if (showNotification) showToast('Lengkapi URL Web App & Password Admin terlebih dahulu.', 'error');
+      if (!targetUrl) {
+        if (showNotification) showToast('Masukkan link Google Sheet / Apps Script terlebih dahulu.', 'error');
+        return false;
+      }
+      if (!targetPass) {
+        if (showNotification) showToast('Masukkan Password Admin terlebih dahulu.', 'error');
         return false;
       }
 
@@ -1244,12 +1243,16 @@
       const urlInput = document.getElementById('cfgGasUrl')?.value.trim();
       const yearInput = document.getElementById('cfgGasYear')?.value.trim();
       const passInput = document.getElementById('cfgGasPassword')?.value.trim();
-      const targetUrl = (urlInput || cfg.url || DEFAULT_GAS_URL).replace(/\/dev$/, '/exec');
+      const targetUrl = (urlInput !== undefined ? urlInput : cfg.url).replace(/\/dev$/, '/exec');
       const targetYear = yearInput || cfg.year || '2026';
       const targetPass = passInput || cfg.password;
 
-      if (!targetUrl || !targetPass) {
-        if (!silent) showToast('Lengkapi URL Web App & Password Admin terlebih dahulu.', 'error');
+      if (!targetUrl) {
+        if (!silent) showToast('Masukkan link Google Sheet / Apps Script terlebih dahulu.', 'error');
+        return false;
+      }
+      if (!targetPass) {
+        if (!silent) showToast('Masukkan Password Admin terlebih dahulu.', 'error');
         return false;
       }
 
@@ -1296,50 +1299,43 @@
       }
     }
 
-    async function handleAdminLogin(e) {
-      e.preventDefault();
+    function handleAdminLogin(e) {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
       const email = (document.getElementById('loginAdminEmail')?.value || '').trim().toLowerCase();
       const password = (document.getElementById('loginAdminPassword')?.value || '').trim();
       const year = (document.getElementById('loginDataYear')?.value || '2026').trim();
       const errBox = document.getElementById('loginErrorBox');
-      const btn = document.getElementById('btnLoginSubmit');
 
       if (errBox) errBox.classList.add('hidden');
 
       if (email !== ALLOWED_ADMIN_EMAIL) {
         if (errBox) {
-          errBox.textContent = `Akses ditolak. Gunakan akun admin resmi ${ALLOWED_ADMIN_EMAIL}.`;
+          errBox.textContent = `Gunakan akun admin resmi ${ALLOWED_ADMIN_EMAIL}.`;
           errBox.classList.remove('hidden');
         }
-        return;
+        return false;
       }
 
-      if (!password) {
+      if (password.length < 4) {
         if (errBox) {
-          errBox.textContent = 'Masukkan Password Admin terlebih dahulu.';
+          errBox.textContent = 'Password minimal 4 karakter.';
           errBox.classList.remove('hidden');
         }
-        return;
+        return false;
       }
 
-      if (btn) btn.disabled = true;
+      sessionStorage.setItem(SESSION_EMAIL_KEY, email);
+      sessionStorage.setItem(SESSION_PASS_KEY, password);
+      sessionStorage.setItem(SESSION_AUTH_MODE_KEY, 'authenticated');
+      localStorage.setItem(CLOUD_YEAR_KEY, year);
 
-      try {
-        sessionStorage.setItem(SESSION_EMAIL_KEY, email);
-        sessionStorage.setItem(SESSION_PASS_KEY, password);
-        sessionStorage.setItem(SESSION_AUTH_MODE_KEY, 'authenticated');
-        localStorage.setItem(CLOUD_YEAR_KEY, year);
-        if (!localStorage.getItem(CLOUD_URL_KEY)) {
-          localStorage.setItem(CLOUD_URL_KEY, DEFAULT_GAS_URL);
-        }
-
-        document.getElementById('adminLoginOverlay')?.classList.add('hidden');
-        updateCloudStatusIndicators();
-        showToast('Berhasil masuk sebagai Admin LSP PD RKI. Memeriksa sinkronisasi Google Sheets...', 'success');
-        pullFromGoogleSheets(false);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+      const overlay = document.getElementById('adminLoginOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      updateCloudStatusIndicators();
+      showToast('Login berhasil. Selamat datang di SIP-LSP PD RKI.', 'success');
+      return false;
     }
 
     function updateSkHistoryBadge() {
