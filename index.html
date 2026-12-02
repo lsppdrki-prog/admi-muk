@@ -23,6 +23,28 @@
     .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      aside, header, #toastContainer, #adminLoginOverlay, #sidebarBackdrop, .no-print { display: none !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      #sectionRekapAsesor {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      #rekapChartsPrintGrid {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+        page-break-inside: avoid;
+      }
+      table { page-break-inside: auto; }
+      tr { page-break-inside: avoid; page-break-after: auto; }
+      thead { display: table-header-group; }
+    }
   </style>
 </head>
 <body class="bg-[#f4f6fa] text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -433,18 +455,21 @@
                   </h2>
                   <p class="text-[11px] text-slate-500 mt-0.5">Akumulasi jumlah asesi yang diuji setiap bulan oleh masing-masing asesor kompetensi</p>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 no-print">
                   <select id="rekapBulanSelector" onchange="renderAsesorMonthlyRecap()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
                     <option value="">Semua Bulan (Matriks Bulanan)</option>
                   </select>
+                  <button type="button" onclick="printRekapAsesorA4()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span>Cetak A4</span>
+                  </button>
                   <button type="button" onclick="exportAsesorMonthlyExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1 transition">
                     <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                     <span>Excel</span>
                   </button>
                   <button type="button" onclick="exportAsesorMonthlyPdf()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1 transition">
                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-                    <span>PDF</span>
+                    <span>PDF A4</span>
                   </button>
                 </div>
               </div>
@@ -453,19 +478,22 @@
               <div id="monthlySummaryCards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
 
               <!-- Grafik Rekap Asesor & Tren Bulanan -->
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div id="rekapChartsPrintGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <div class="lg:col-span-7 bg-slate-50/80 rounded-xl p-4 border border-slate-200/80">
                   <div class="text-[11px] font-bold text-slate-700 mb-2 flex items-center justify-between">
                     <span>Grafik Perbandingan Jumlah Asesi per Asesor (K vs BK)</span>
                     <span id="chartAsesorSubLabel" class="text-[10px] font-semibold text-indigo-600">Semua Periode</span>
                   </div>
-                  <div class="h-60 relative">
+                  <div id="chartRekapAsesorDetailWrap" class="relative w-full" style="height: 360px;">
                     <canvas id="chartRekapAsesorDetail"></canvas>
                   </div>
                 </div>
                 <div class="lg:col-span-5 bg-slate-50/80 rounded-xl p-4 border border-slate-200/80">
-                  <div class="text-[11px] font-bold text-slate-700 mb-2">Proporsi Asesi per Asesor (%)</div>
-                  <div class="h-60 relative">
+                  <div class="text-[11px] font-bold text-slate-700 mb-2 flex items-center justify-between">
+                    <span>Proporsi Asesi (Top 10 Asesor)</span>
+                    <span class="text-[10px] text-slate-400">Sisanya digabung ke Lainnya</span>
+                  </div>
+                  <div class="h-72 relative">
                     <canvas id="chartRekapAsesorShare"></canvas>
                   </div>
                 </div>
@@ -646,6 +674,10 @@
                       </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
+                      <button type="button" onclick="syncMasterFromRecords(true)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold inline-flex items-center gap-1 transition" title="Ambil semua nama asesor yang ada di tabel UJK ke Master Asesor">
+                        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                        <span>Ambil dari Tabel UJK</span>
+                      </button>
                       <button type="button" onclick="downloadAsesorExcelTemplate()" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold inline-flex items-center gap-1 transition" title="Unduh format Excel daftar asesor">
                         <i data-lucide="file-down" class="w-3 h-3"></i>
                         <span>Template Excel</span>
@@ -973,65 +1005,6 @@
     </div>
   </div>
 
-  <!-- MODAL: SINKRONISASI MANUAL GOOGLE SHEETS CLOUD -->
-  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-3.5 bg-emerald-950 text-white flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold flex items-center gap-2">
-            <i data-lucide="cloud" class="w-4 h-4 text-emerald-400"></i>
-            <span>Sinkronisasi Manual Antar Perangkat (Google Sheet)</span>
-          </h3>
-          <p class="text-[11px] text-emerald-200 mt-0.5">Tempel link Google Sheet / Apps Script secara manual untuk sinkronisasi antar laptop/PC</p>
-        </div>
-        <button onclick="closeCloudSyncModal()" class="text-emerald-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-5 space-y-4 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Link Google Sheet / Web App Apps Script *</label>
-            <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec atau link Google Sheet" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Tahun Sheet Aktif</label>
-            <select id="cfgGasYear" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
-              <option value="2026">Data_UJK_2026</option>
-              <option value="2027">Data_UJK_2027</option>
-              <option value="2028">Data_UJK_2028</option>
-              <option value="2025">Data_UJK_2025</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Akun Admin</label>
-            <input id="cfgGasEmail" type="email" readonly value="lsp.pdrki@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 font-bold text-slate-700" />
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Kunci / Password Sinkronisasi</label>
-            <input id="cfgGasPassword" type="password" placeholder="Password admin..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-[11px] text-slate-600">
-          <div><strong>Status Link:</strong> <span id="modalCloudStatusText" class="font-bold text-slate-800">Belum diisi (Isi manual untuk sinkron antar perangkat)</span></div>
-          <div><strong>Sinkronisasi Terakhir:</strong> <span id="modalLastSyncText">-</span></div>
-          <div class="text-slate-400">Gunakan <strong>Kirim ke Sheet (Push)</strong> di perangkat pertama, lalu tempel link yang sama &amp; klik <strong>Tarik Data (Pull)</strong> di perangkat kedua.</div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="saveCloudConfigOnly()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
-              Simpan Link
-            </button>
-            <button type="button" onclick="disconnectGoogleSheets()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold inline-flex items-center gap-1.5">
-              <i data-lucide="unplug" class="w-3.5 h-3.5"></i>
-              <span>Putuskan Koneksi</span>
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="pullFromGoogleSheets(true)" id="btnPullCloud" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold inline-flex items-center gap-1.5">
   <!-- MODAL: SINKRONISASI ANTAR PERANGKAT (GOOGLE SHEETS) -->
   <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
@@ -1544,9 +1517,66 @@
     }
 
     function saveMasterData() {
+      masterTuks.sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }));
+      masterAsesors.sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }));
       localStorage.setItem(MASTER_TUK_KEY, JSON.stringify(masterTuks));
       localStorage.setItem(MASTER_ASESOR_KEY, JSON.stringify(masterAsesors));
       scheduleAutoCloudSync();
+    }
+
+    function syncMasterFromRecords(notify = false) {
+      let addedAsr = 0;
+      let addedTuk = 0;
+      const existingAsrKeys = new Set(masterAsesors.map((a) => (a.nama || '').trim().toLowerCase()));
+      const existingTukKeys = new Set(masterTuks.map((t) => (t.nama || '').trim().toLowerCase()));
+
+      records.forEach((r) => {
+        const asrName = (r.nama_asesor || '').trim().replace(/\s+/g, ' ');
+        if (asrName && !existingAsrKeys.has(asrName.toLowerCase())) {
+          existingAsrKeys.add(asrName.toLowerCase());
+          masterAsesors.push({
+            id: generateId('asr'),
+            met: '',
+            nama: asrName,
+            nik: '',
+            skema: r.nama_skema || '',
+            masaBerlaku: '',
+            hp: '',
+            email: '',
+            kota: '',
+            status: 'Aktif'
+          });
+          addedAsr++;
+        }
+
+        const tukName = (r.tuk || '').trim().replace(/\s+/g, ' ');
+        if (tukName && !existingTukKeys.has(tukName.toLowerCase())) {
+          existingTukKeys.add(tukName.toLowerCase());
+          masterTuks.push({
+            id: generateId('tuk'),
+            kode: '',
+            nama: tukName,
+            kota: ''
+          });
+          addedTuk++;
+        }
+      });
+
+      masterTuks.sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }));
+      masterAsesors.sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }));
+
+      if (addedAsr > 0 || addedTuk > 0) {
+        saveMasterData();
+      }
+      if (notify) {
+        refreshAllViews();
+        showToast(
+          addedAsr > 0 || addedTuk > 0
+            ? `Berhasil menambahkan ${addedAsr} asesor & ${addedTuk} TUK dari tabel UJK (diurutkan A-Z).`
+            : 'Seluruh nama asesor & TUK dari tabel sudah terdaftar di Master Data (A-Z).',
+          'success'
+        );
+      }
     }
 
     function saveSkHistory() {
@@ -1760,7 +1790,11 @@
 
     function populateMasterDropdowns() {
       const tukOptions = ['<option value="">-- Pilih TUK Resmi --</option>']
-        .concat(masterTuks.map((t) => `<option value="${escapeHtml(t.nama)}">${escapeHtml(t.nama)}${t.kota ? ' (' + escapeHtml(t.kota) + ')' : ''}</option>`))
+        .concat(
+          [...masterTuks]
+            .sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }))
+            .map((t) => `<option value="${escapeHtml(t.nama)}">${escapeHtml(t.nama)}${t.kota ? ' (' + escapeHtml(t.kota) + ')' : ''}</option>`)
+        )
         .join('');
       const inpTuk = document.getElementById('inpTuk');
       const editTuk = document.getElementById('editAsesiTuk');
@@ -1768,7 +1802,11 @@
       if (editTuk) editTuk.innerHTML = tukOptions;
 
       const asesorOptions = ['<option value="">-- Pilih Asesor Resmi --</option>']
-        .concat(masterAsesors.map((a) => `<option value="${escapeHtml(a.nama)}">${escapeHtml(a.nama)}</option>`))
+        .concat(
+          [...masterAsesors]
+            .sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }))
+            .map((a) => `<option value="${escapeHtml(a.nama)}">${escapeHtml(a.nama)}</option>`)
+        )
         .join('');
       const inpAsesor = document.getElementById('inpAsesor');
       const editAsesor = document.getElementById('editAsesiAsesor');
@@ -2136,7 +2174,8 @@
         if (r.nama_asesor) asesorSet.add(r.nama_asesor);
       });
 
-      document.getElementById('badgeRekapBulanTotal').textContent = `${asesorSet.size} Asesor`;
+      const badgeRekapTotal = document.getElementById('badgeRekapBulanTotal');
+      if (badgeRekapTotal) badgeRekapTotal.textContent = `${asesorSet.size} Asesor`;
 
       const cardsEl = document.getElementById('monthlySummaryCards');
       if (cardsEl) {
@@ -2211,7 +2250,13 @@
       const labels = rows.map(([name]) => name);
       const kData = rows.map(([, st]) => st.k);
       const bkData = rows.map(([, st]) => st.bk);
-      const totalData = rows.map(([, st]) => st.total);
+
+      // Sesuaikan tinggi grafik batang horizontal secara otomatis agar 38+ asesor tetap terbaca jelas
+      const detailWrap = document.getElementById('chartRekapAsesorDetailWrap');
+      if (detailWrap) {
+        const dynamicHeight = Math.max(280, rows.length * 26 + 70);
+        detailWrap.style.height = `${dynamicHeight}px`;
+      }
 
       const ctxDetail = document.getElementById('chartRekapAsesorDetail');
       if (ctxDetail) {
@@ -2221,17 +2266,33 @@
           data: {
             labels,
             datasets: [
-              { label: 'Kompeten (K)', data: kData, backgroundColor: '#10b981', borderRadius: 6 },
-              { label: 'Belum Kompeten (BK)', data: bkData, backgroundColor: '#f43f5e', borderRadius: 6 }
+              { label: 'Kompeten (K)', data: kData, backgroundColor: '#10b981', borderRadius: 4, barThickness: 14 },
+              { label: 'Belum Kompeten (BK)', data: bkData, backgroundColor: '#f43f5e', borderRadius: 4, barThickness: 14 }
             ]
           },
           options: {
+            indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+            scales: {
+              x: { stacked: true, beginAtZero: true, grid: { color: '#e2e8f0' }, ticks: { font: { size: 10 } } },
+              y: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, font: { size: 10, weight: '600' }, color: '#1e293b' } }
+            },
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: '600' } } }
+            }
           }
         });
+      }
+
+      // Batasi legenda donat menjadi Top 10 Asesor + Lainnya agar rapi & tidak menumpuk
+      const topRows = rows.slice(0, 10);
+      const othersTotal = rows.slice(10).reduce((acc, [, st]) => acc + st.total, 0);
+      const shareLabels = topRows.map(([name]) => name);
+      const shareData = topRows.map(([, st]) => st.total);
+      if (othersTotal > 0) {
+        shareLabels.push(`Lainnya (${rows.length - 10} Asesor)`);
+        shareData.push(othersTotal);
       }
 
       const ctxShare = document.getElementById('chartRekapAsesorShare');
@@ -2240,19 +2301,30 @@
         chartRekapAsesorShareInstance = new Chart(ctxShare, {
           type: 'doughnut',
           data: {
-            labels,
+            labels: shareLabels,
             datasets: [{
-              data: totalData,
-              backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316']
+              data: shareData,
+              backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316', '#6366f1', '#06b6d4', '#94a3b8'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+            cutout: '58%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10 } } }
+            }
           }
         });
       }
+    }
+
+    function printRekapAsesorA4() {
+      if (chartRekapAsesorDetailInstance) chartRekapAsesorDetailInstance.resize();
+      if (chartRekapAsesorShareInstance) chartRekapAsesorShareInstance.resize();
+      setTimeout(() => window.print(), 180);
     }
 
     function gotoPage(p) {
@@ -2317,8 +2389,12 @@
           if (r.nama_asesor) g.asesors.add(r.nama_asesor);
           g.items.push(r);
         });
-
-        const groups = Array.from(groupsMap.values()).sort((a, b) => b.tgl_uji.localeCompare(a.tgl_uji));
+        const groups = Array.from(groupsMap.values()).sort((a, b) => {
+          const aEmpty = a.items.filter((i) => !String(i.nomor_blangko || '').trim()).length > 0 ? 1 : 0;
+          const bEmpty = b.items.filter((i) => !String(i.nomor_blangko || '').trim()).length > 0 ? 1 : 0;
+          if (aEmpty !== bEmpty) return bEmpty - aEmpty;
+          return b.tgl_uji.localeCompare(a.tgl_uji);
+        });
         const totalPages = Math.max(1, Math.ceil(groups.length / pageSize));
         if (currentPage > totalPages) currentPage = totalPages;
         const paged = groups.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -2475,10 +2551,16 @@
       }
 
       // Mode: Semua Asesi
-      const totalPages = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+      const sortedRecords = [...filteredRecords].sort((a, b) => {
+        const aEmpty = !String(a.nomor_blangko || '').trim() ? 1 : 0;
+        const bEmpty = !String(b.nomor_blangko || '').trim() ? 1 : 0;
+        if (aEmpty !== bEmpty) return bEmpty - aEmpty;
+        return normalizeExcelDate(b.tgl_uji).localeCompare(normalizeExcelDate(a.tgl_uji));
+      });
+      const totalPages = Math.max(1, Math.ceil(sortedRecords.length / pageSize));
       if (currentPage > totalPages) currentPage = totalPages;
-      const paged = filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-      if (summary) summary.textContent = `Menampilkan ${paged.length} dari ${filteredRecords.length} asesi`;
+      const paged = sortedRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+      if (summary) summary.textContent = `Menampilkan ${paged.length} dari ${sortedRecords.length} asesi`;
 
       if (paged.length === 0) {
         container.innerHTML = `
@@ -2523,27 +2605,36 @@
                       ${r.nik ? `<button type="button" onclick="copyTextValue('${escapeHtml(r.nik)}', 'NIK')" class="text-slate-400 hover:text-indigo-600 transition" title="Salin NIK"><i data-lucide="copy" class="w-3 h-3"></i></button>` : ''}
                     </div>
                   </td>
-                  <td class="px-3.5 py-3 space-y-1">
+                  <td class="px-3.5 py-3">
                     <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-bold text-[11px]">${escapeHtml(r.nama_skema || '-')}</span>
-                    <div class="text-[11px] font-medium text-slate-600">${escapeHtml(r.tuk || '-')}</div>
+                    <div class="text-[11px] font-semibold text-slate-700 mt-1">${escapeHtml(r.tuk || '-')}</div>
                   </td>
                   <td class="px-3.5 py-3">
                     <div class="font-semibold text-slate-800">${escapeHtml(r.nama_asesor || '-')}</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5 inline-flex items-center gap-1">
-                      <i data-lucide="calendar" class="w-3 h-3 text-slate-400"></i>
-                      ${escapeHtml(formatDisplayDate(r.tgl_uji))}
-                    </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(formatDisplayDate(r.tgl_uji))}</div>
                   </td>
-                  <td class="px-3.5 py-3 font-mono text-[11px] space-y-0.5">
-                    <div>
-                      <span class="text-slate-400">Blk:</span>
-                      ${r.nomor_blangko
-                        ? `<span class="font-semibold text-slate-700">${escapeHtml(r.nomor_blangko)}</span>`
-                        : `<span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 font-sans text-[10px] font-semibold">Belum diisi</span>`}
+                  <td class="px-3.5 py-3 font-mono text-[11px] space-y-1.5 min-w-[200px]">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-slate-400 w-7 shrink-0">Blk:</span>
+                      <input
+                        type="text"
+                        value="${escapeHtml(r.nomor_blangko || '')}"
+                        placeholder="Isi No. Blangko..."
+                        onchange="quickUpdateInlineField('${r.id}', 'nomor_blangko', this.value)"
+                        onkeydown="handleInlineInputKeydown(event, this)"
+                        class="w-full px-2 py-1 rounded-lg border text-[11px] font-mono outline-none transition ${r.nomor_blangko ? 'border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 font-semibold text-slate-800' : 'border-amber-300 bg-amber-50/70 focus:bg-white focus:border-indigo-500 text-amber-900 placeholder:text-amber-600/70'}"
+                      />
                     </div>
-                    <div>
-                      <span class="text-slate-400">Sert:</span>
-                      <span class="font-semibold text-slate-700">${escapeHtml(r.nomor_sertifikat || '-')}</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-slate-400 w-7 shrink-0">Sert:</span>
+                      <input
+                        type="text"
+                        value="${escapeHtml(r.nomor_sertifikat || '')}"
+                        placeholder="Isi No. Sertifikat..."
+                        onchange="quickUpdateInlineField('${r.id}', 'nomor_sertifikat', this.value)"
+                        onkeydown="handleInlineInputKeydown(event, this)"
+                        class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 text-[11px] font-mono font-semibold text-slate-700 outline-none transition"
+                      />
                     </div>
                   </td>
                   <td class="px-3.5 py-3 text-center">
@@ -2602,6 +2693,43 @@
       saveRecords();
       refreshAllViews();
       showToast(`Status ${records[idx].nama} diubah menjadi ${records[idx].hasil}.`, 'info');
+    }
+
+    function quickUpdateInlineField(id, field, rawValue) {
+      const idx = records.findIndex((r) => r.id === id);
+      if (idx === -1) return;
+      const val = String(rawValue || '').trim();
+      if ((records[idx][field] || '') === val) return;
+
+      records[idx][field] = val;
+      if (field === 'nomor_sertifikat' && val) {
+        records[idx].nama_skema = detectSkemaFromSertifikat(val, records[idx].nama_skema);
+      }
+
+      saveRecords();
+      updateKpiCards();
+      renderCharts();
+      renderAsesorMonthlyRecap();
+      renderGantiSkemaSection();
+      showToast(
+        field === 'nomor_blangko'
+          ? `No. Blangko ${records[idx].nama} tersimpan.`
+          : `No. Sertifikat ${records[idx].nama} tersimpan.`,
+        'success'
+      );
+    }
+
+    function handleInlineInputKeydown(event, inputEl) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const inputs = Array.from(document.querySelectorAll('#mainTableContainer input[type="text"]'));
+        const curIdx = inputs.indexOf(inputEl);
+        inputEl.blur();
+        if (curIdx !== -1 && curIdx + 2 < inputs.length) {
+          inputs[curIdx + 2].focus();
+          inputs[curIdx + 2].select();
+        }
+      }
     }
 
     function copyTextValue(text, label = 'Teks') {
@@ -2687,15 +2815,15 @@
                 </td>
                 <td class="px-3.5 py-2.5 space-y-1">
                   ${item.history.map((h, i) => `
-                    <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-700">#${i + 1}</span>
-                      <span class="font-bold text-fuchsia-700">${escapeHtml(h.nama_skema)}</span>
-                      <span class="text-slate-400">&bull;</span>
-                      <span>${escapeHtml(h.tuk)}</span>
-                      <span class="text-slate-400">(${escapeHtml(h.tgl_uji || '-')})</span>
-                      <span class="px-1.5 py-0.5 rounded font-bold ${(h.hasil || 'K') === 'K' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(h.hasil || 'K')}</span>
-                    </div>`).join('')}
-                </td>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold text-slate-700">#${i + 1}</span>
+                    <span class="font-bold text-fuchsia-700">${escapeHtml(h.nama_skema)}</span>
+                    <span class="text-slate-400">&bull;</span>
+                    <span>${escapeHtml(h.tuk)}</span>
+                    <span class="text-slate-400">(${escapeHtml(formatDisplayDate(h.tgl_uji))})</span>
+                    <span class="px-1.5 py-0.5 rounded font-bold ${(h.hasil || 'K') === 'K' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(h.hasil || 'K')}</span>
+                  </div>`).join('')}
+              </td>
                 <td class="px-3.5 py-2.5 text-center font-extrabold text-fuchsia-700">${item.history.length}x</td>
               </tr>`).join('')}
           </tbody>
@@ -2822,16 +2950,18 @@
       if (asrBadge) asrBadge.textContent = `${masterAsesors.length} Asesor`;
 
       const tukCont = document.getElementById('masterTukTableContainer');
+      const sortedTuks = [...masterTuks].sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }));
       if (tukCont) {
-        tukCont.innerHTML = masterTuks.length === 0
+        tukCont.innerHTML = sortedTuks.length === 0
           ? '<div class="p-4 text-center text-xs text-slate-400">Belum ada Master TUK.</div>'
           : `<table class="w-full text-xs text-left border-collapse">
               <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px]">
-                <tr><th class="px-3 py-2 border-b">Kode</th><th class="px-3 py-2 border-b">Nama TUK</th><th class="px-3 py-2 border-b">Kota</th><th class="px-3 py-2 border-b text-right">Aksi</th></tr>
+                <tr><th class="px-3 py-2 border-b w-10 text-center">No</th><th class="px-3 py-2 border-b">Kode</th><th class="px-3 py-2 border-b">Nama TUK (A-Z)</th><th class="px-3 py-2 border-b">Kota</th><th class="px-3 py-2 border-b text-right">Aksi</th></tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                ${masterTuks.map((t) => `
+                ${sortedTuks.map((t, idx) => `
                   <tr>
+                    <td class="px-3 py-2 text-center font-semibold text-slate-400">${idx + 1}</td>
                     <td class="px-3 py-2 font-mono text-[11px]">${escapeHtml(t.kode || '-')}</td>
                     <td class="px-3 py-2 font-bold text-slate-800">${escapeHtml(t.nama)}</td>
                     <td class="px-3 py-2 text-slate-500">${escapeHtml(t.kota || '-')}</td>
@@ -2842,16 +2972,18 @@
       }
 
       const asrCont = document.getElementById('masterAsesorTableContainer');
+      const sortedAsesors = [...masterAsesors].sort((a, b) => (a.nama || '').localeCompare(b.nama || '', 'id', { sensitivity: 'base' }));
       if (asrCont) {
-        asrCont.innerHTML = masterAsesors.length === 0
+        asrCont.innerHTML = sortedAsesors.length === 0
           ? '<div class="p-4 text-center text-xs text-slate-400">Belum ada Master Asesor.</div>'
           : `<table class="w-full text-xs text-left border-collapse">
               <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px]">
-                <tr><th class="px-3 py-2 border-b">No. MET</th><th class="px-3 py-2 border-b">Nama Asesor</th><th class="px-3 py-2 border-b">Skema / Status</th><th class="px-3 py-2 border-b text-right">Aksi</th></tr>
+                <tr><th class="px-3 py-2 border-b w-10 text-center">No</th><th class="px-3 py-2 border-b">No. MET</th><th class="px-3 py-2 border-b">Nama Asesor (A-Z)</th><th class="px-3 py-2 border-b">Skema / Status</th><th class="px-3 py-2 border-b text-right">Aksi</th></tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                ${masterAsesors.map((a) => `
+                ${sortedAsesors.map((a, idx) => `
                   <tr>
+                    <td class="px-3 py-2 text-center font-semibold text-slate-400">${idx + 1}</td>
                     <td class="px-3 py-2 font-mono text-[11px]">${escapeHtml(a.met || '-')}</td>
                     <td class="px-3 py-2">
                       <div class="font-bold text-slate-800">${escapeHtml(a.nama)}</div>
@@ -3178,14 +3310,14 @@
       const ws = XLSX.utils.json_to_sheet(filteredRecords.map((r, i) => ({
         NO: i + 1,
         NIK: r.nik,
-        NAMA_ASESI: r.nama,
-        SKEMA: r.nama_skema,
-        NO_BLANGKO: r.nomor_blangko,
-        NO_SERTIFIKAT: r.nomor_sertifikat,
+        NAMA: formatAsesiTitleCase(r.nama),
+        NAMA_SKEMA: r.nama_skema,
+        NOMOR_BLANGKO: r.nomor_blangko,
+        NOMOR_SERTIFIKAT: r.nomor_sertifikat,
         NAMA_ASESOR: r.nama_asesor,
         TUK: r.tuk,
-        TGL_UJI: r.tgl_uji,
-        TGL_SK: r.tgl_sk,
+        TGL_UJI: formatDisplayDate(r.tgl_uji),
+        TGL_SK: r.tgl_sk ? formatDisplayDate(r.tgl_sk) : '',
         HASIL: r.hasil
       })));
       const wb = XLSX.utils.book_new();
@@ -3208,11 +3340,11 @@
         if (distinct.size > 1) {
           list.forEach((item) => rows.push({
             NIK: item.nik,
-            NAMA_ASESI: item.nama,
+            NAMA_ASESI: formatAsesiTitleCase(item.nama),
             SKEMA: item.nama_skema,
             TUK: item.tuk,
             ASESOR: item.nama_asesor,
-            TGL_UJI: item.tgl_uji,
+            TGL_UJI: formatDisplayDate(item.tgl_uji),
             HASIL: item.hasil
           }));
         }
@@ -3227,12 +3359,12 @@
       if (typeof XLSX === 'undefined') return;
       const ws = XLSX.utils.json_to_sheet(filteredRecords.map((r, i) => ({
         NO: i + 1,
-        BULAN: formatMonthId((r.tgl_uji || '').slice(0, 7)),
+        BULAN: formatMonthId(normalizeExcelDate(r.tgl_uji).slice(0, 7)),
         ASESOR: r.nama_asesor,
         TUK: r.tuk,
         SKEMA: r.nama_skema,
         NIK: r.nik,
-        NAMA_ASESI: r.nama,
+        NAMA_ASESI: formatAsesiTitleCase(r.nama),
         HASIL: r.hasil
       })));
       const wb = XLSX.utils.book_new();
@@ -3244,15 +3376,62 @@
       if (!window.jspdf) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('p', 'mm', 'a4');
-      doc.setFontSize(12);
-      doc.text('REKAPITULASI BULANAN ASESOR KOMPETENSI - LSP PD RKI', 14, 16);
-      doc.autoTable({
-        startY: 22,
-        head: [['No', 'Nama Asesor', 'TUK', 'Skema', 'Nama Asesi', 'Tgl Uji', 'Hasil']],
-        body: filteredRecords.map((r, i) => [i + 1, r.nama_asesor, r.tuk, r.nama_skema, r.nama, r.tgl_uji, r.hasil]),
-        styles: { fontSize: 8 }
+      const selectedMonth = document.getElementById('rekapBulanSelector')?.value || '';
+      const periodeLabel = selectedMonth ? formatMonthId(selectedMonth) : 'Semua Periode';
+
+      const scoped = selectedMonth
+        ? filteredRecords.filter((r) => normalizeExcelDate(r.tgl_uji).startsWith(selectedMonth))
+        : filteredRecords;
+
+      const byAsesor = new Map();
+      scoped.forEach((r) => {
+        const name = r.nama_asesor || 'Belum Ditentukan';
+        if (!byAsesor.has(name)) byAsesor.set(name, { total: 0, k: 0, bk: 0, tuks: new Set() });
+        const item = byAsesor.get(name);
+        item.total++;
+        if ((r.hasil || 'K') === 'BK') item.bk++;
+        else item.k++;
+        if (r.tuk) item.tuks.add(r.tuk);
       });
-      doc.save(`Rekap_Asesor_LSP_PDRKI_${new Date().toISOString().slice(0, 10)}.pdf`);
+      const summaryRows = Array.from(byAsesor.entries()).sort((a, b) => b[1].total - a[1].total);
+
+      doc.setFontSize(12);
+      doc.setFont(undefined, 'bold');
+      doc.text('REKAPITULASI BULANAN & KINERJA ASESOR KOMPETENSI', 105, 14, { align: 'center' });
+      doc.setFontSize(9.5);
+      doc.setFont(undefined, 'normal');
+      doc.text(`LSP Pekerja Domestik Ratu Kompetensi Indonesia • Periode: ${periodeLabel} (${scoped.length} Asesi)`, 105, 20, { align: 'center' });
+
+      let nextY = 26;
+      const detailCanvas = document.getElementById('chartRekapAsesorDetail');
+      if (detailCanvas) {
+        try {
+          const imgData = detailCanvas.toDataURL('image/png', 1.0);
+          const ratio = detailCanvas.height / Math.max(1, detailCanvas.width);
+          const imgWidth = 182;
+          const imgHeight = Math.min(115, Math.max(48, imgWidth * ratio));
+          doc.addImage(imgData, 'PNG', 14, nextY, imgWidth, imgHeight);
+          nextY += imgHeight + 6;
+        } catch (err) {}
+      }
+
+      doc.autoTable({
+        startY: nextY,
+        head: [['No', 'Nama Asesor Kompetensi', 'Jumlah TUK', 'Kompeten (K)', 'BK', 'Total Asesi']],
+        body: summaryRows.map(([name, st], i) => [i + 1, name, st.tuks.size, st.k, st.bk, st.total]),
+        styles: { fontSize: 8.5, cellPadding: 2.2 },
+        headStyles: { fillColor: [79, 70, 229] },
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 12 },
+          2: { halign: 'center', cellWidth: 24 },
+          3: { halign: 'center', cellWidth: 26 },
+          4: { halign: 'center', cellWidth: 18 },
+          5: { halign: 'right', cellWidth: 24, fontStyle: 'bold' }
+        }
+      });
+
+      doc.save(`Rekap_Kinerja_Asesor_A4_${periodeLabel.replace(/\s+/g, '_')}.pdf`);
+      showToast('Laporan Rekap & Grafik Asesor (A4 PDF) berhasil diunduh.', 'success');
     }
 
     function exportRekapPdf() {
@@ -3425,6 +3604,7 @@
     }
 
     function refreshAllViews() {
+      syncMasterFromRecords(false);
       refreshDuplicateAudit();
       populateMasterDropdowns();
       populateFilterOptions();
@@ -3553,6 +3733,23 @@
 
     document.addEventListener('fullscreenchange', updateFullscreenButtonState);
     document.addEventListener('webkitfullscreenchange', updateFullscreenButtonState);
+
+    // Tutup menu dropdown filter/drive otomatis saat mengklik di luar area dropdown
+    document.addEventListener('click', (e) => {
+      const wrappers = [
+        { wrap: 'dropdownTukWrapper', menu: 'menuMultiTuk' },
+        { wrap: 'dropdownSkemaWrapper', menu: 'menuMultiSkema' },
+        { wrap: 'dropdownAsesorWrapper', menu: 'menuMultiAsesor' },
+        { wrap: 'drvKeteranganWrapper', menu: 'drvKetDropdownMenu' }
+      ];
+      wrappers.forEach(({ wrap, menu }) => {
+        const wEl = document.getElementById(wrap);
+        const mEl = document.getElementById(menu);
+        if (wEl && mEl && !wEl.contains(e.target)) {
+          mEl.classList.add('hidden');
+        }
+      });
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       initDesktopPwaCapabilities();
