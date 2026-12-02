@@ -2323,52 +2323,102 @@
         if (currentPage > totalPages) currentPage = totalPages;
         const paged = groups.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-        if (summary) summary.textContent = `Menampilkan ${groups.length} kelompok (${filteredRecords.length} asesi)`;
+        if (summary) summary.textContent = `Menampilkan ${groups.length} kelompok TUK (${filteredRecords.length} asesi)`;
 
         if (paged.length === 0) {
-          container.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">Tidak ada jadwal TUK yang sesuai filter.</div>';
+          container.innerHTML = `
+            <div class="p-12 text-center space-y-2 bg-slate-50/40">
+              <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                <i data-lucide="search-x" class="w-5 h-5"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-700">Tidak ada jadwal TUK ditemukan</div>
+              <p class="text-[11px] text-slate-400">Coba ubah kata kunci pencarian atau klik Reset Filter untuk menampilkan semua jadwal.</p>
+            </div>`;
           if (pagBar) pagBar.innerHTML = '';
+          if (window.lucide) lucide.createIcons();
           return;
         }
 
         container.innerHTML = `
           <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
+            <thead class="bg-slate-50/90 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
               <tr>
-                <th class="px-4 py-3 border-b">No</th>
-                <th class="px-4 py-3 border-b">Tanggal Uji</th>
-                <th class="px-4 py-3 border-b">Nama TUK</th>
-                <th class="px-4 py-3 border-b">Skema &amp; Asesor</th>
-                <th class="px-4 py-3 border-b text-center">Peserta (K / BK)</th>
-                <th class="px-4 py-3 border-b text-right">Aksi</th>
+                <th class="px-4 py-3.5 w-12 text-center">No</th>
+                <th class="px-4 py-3.5 whitespace-nowrap">Tanggal Uji</th>
+                <th class="px-4 py-3.5">Lokasi TUK &amp; Status</th>
+                <th class="px-4 py-3.5">Skema &amp; Asesor Bertugas</th>
+                <th class="px-4 py-3.5">Progres Peserta (K / BK)</th>
+                <th class="px-4 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-slate-100 bg-white">
               ${paged.map((g, idx) => {
+                const total = g.items.length;
                 const kCount = g.items.filter((i) => (i.hasil || 'K') === 'K').length;
                 const bkCount = g.items.filter((i) => i.hasil === 'BK').length;
-                const skemaText = Array.from(g.skemas).join(', ') || '-';
-                const asesorText = Array.from(g.asesors).join(', ') || '-';
+                const emptyBlk = g.items.filter((i) => !String(i.nomor_blangko || '').trim()).length;
+                const kPct = total > 0 ? Math.round((kCount / total) * 100) : 0;
+                const skemaArr = Array.from(g.skemas);
+                const asesorArr = Array.from(g.asesors);
+
                 return `
-                  <tr class="hover:bg-slate-50/80 transition">
-                    <td class="px-4 py-3 font-semibold text-slate-500">${(currentPage - 1) * pageSize + idx + 1}</td>
-                    <td class="px-4 py-3 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(formatDisplayDate(g.tgl_uji))}</td>
-                    <td class="px-4 py-3">
-                      <button type="button" onclick="filterByGroup('${escapeHtml(g.tuk)}', '${escapeHtml(g.tgl_uji)}')" class="font-extrabold text-indigo-700 hover:underline text-left">
+                  <tr class="group hover:bg-indigo-50/35 transition-colors duration-150">
+                    <td class="px-4 py-3.5 text-center font-bold text-slate-400 group-hover:text-indigo-600">
+                      ${(currentPage - 1) * pageSize + idx + 1}
+                    </td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px] border border-slate-200/70">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-500"></i>
+                        ${escapeHtml(formatDisplayDate(g.tgl_uji))}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <button type="button" onclick="filterByGroup('${escapeHtml(g.tuk)}', '${escapeHtml(g.tgl_uji)}')" class="font-extrabold text-slate-900 group-hover:text-indigo-700 hover:underline text-left text-[13px] leading-snug block">
                         ${escapeHtml(g.tuk)}
                       </button>
+                      <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                        ${emptyBlk > 0
+                          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80 font-semibold"><i data-lucide="clock" class="w-3 h-3"></i> ${emptyBlk} blangko kosong</span>`
+                          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Blangko lengkap</span>`
+                        }
+                      </div>
                     </td>
-                    <td class="px-4 py-3">
-                      <div class="font-bold text-slate-800">${escapeHtml(skemaText)}</div>
-                      <div class="text-[11px] text-slate-500">${escapeHtml(asesorText)}</div>
+                    <td class="px-4 py-3.5 space-y-1.5">
+                      <div class="flex flex-wrap gap-1">
+                        ${skemaArr.length > 0
+                          ? skemaArr.map((sk) => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-bold text-[11px]">${escapeHtml(sk)}</span>`).join('')
+                          : '<span class="text-slate-400">-</span>'}
+                      </div>
+                      <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                        <span class="font-medium">${escapeHtml(asesorArr.join(' • ') || '-')}</span>
+                      </div>
                     </td>
-                    <td class="px-4 py-3 text-center whitespace-nowrap">
-                      <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 font-extrabold text-slate-800 mr-1">${g.items.length}</span>
-                      <span class="font-bold text-emerald-600">(${kCount}K</span> / <span class="font-bold text-rose-600">${bkCount}BK)</span>
+                    <td class="px-4 py-3.5 min-w-[175px]">
+                      <div class="flex items-center justify-between gap-2 text-[11px] mb-1.5">
+                        <span class="font-extrabold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">${total} Peserta</span>
+                        <span>
+                          <strong class="text-emerald-600">${kCount} K</strong>
+                          <span class="text-slate-300 mx-0.5">/</span>
+                          <strong class="text-rose-600">${bkCount} BK</strong>
+                        </span>
+                      </div>
+                      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div style="width: ${kPct}%" class="bg-emerald-500 h-full transition-all duration-300"></div>
+                        <div style="width: ${100 - kPct}%" class="bg-rose-400 h-full transition-all duration-300"></div>
+                      </div>
                     </td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                      <button type="button" onclick="filterByGroup('${escapeHtml(g.tuk)}', '${escapeHtml(g.tgl_uji)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Lihat Asesi</button>
-                      <button type="button" onclick="openSkModal('${escapeHtml(g.key)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px]">Cetak SK</button>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
+                        <button type="button" onclick="filterByGroup('${escapeHtml(g.tuk)}', '${escapeHtml(g.tgl_uji)}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[11px] inline-flex items-center gap-1.5 shadow-2xs transition">
+                          <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-600"></i>
+                          <span>Lihat Asesi</span>
+                        </button>
+                        <button type="button" onclick="openSkModal('${escapeHtml(g.key)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] inline-flex items-center gap-1.5 shadow-xs transition">
+                          <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+                          <span>Cetak SK</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>`;
               }).join('')}
@@ -2376,6 +2426,7 @@
           </table>`;
 
         renderPaginationBar(pagBar, currentPage, totalPages);
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
@@ -2392,33 +2443,34 @@
 
         container.innerHTML = `
           <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
+            <thead class="bg-slate-50/90 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
               <tr>
-                <th class="px-4 py-3 border-b">No</th>
-                <th class="px-4 py-3 border-b">Periode Bulan</th>
-                <th class="px-4 py-3 border-b text-center">Jumlah TUK</th>
-                <th class="px-4 py-3 border-b text-center">Kompeten (K)</th>
-                <th class="px-4 py-3 border-b text-center">BK</th>
-                <th class="px-4 py-3 border-b text-right">Total Asesi</th>
+                <th class="px-4 py-3.5 w-12 text-center">No</th>
+                <th class="px-4 py-3.5">Periode Bulan</th>
+                <th class="px-4 py-3.5 text-center">Jumlah TUK</th>
+                <th class="px-4 py-3.5 text-center">Kompeten (K)</th>
+                <th class="px-4 py-3.5 text-center">Belum Kompeten (BK)</th>
+                <th class="px-4 py-3.5 text-right">Total Asesi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-slate-100 bg-white">
               ${mGroups.map(([ym, items], idx) => {
                 const tuks = new Set(items.map((i) => i.tuk).filter(Boolean));
                 const kCount = items.filter((i) => (i.hasil || 'K') === 'K').length;
                 const bkCount = items.filter((i) => i.hasil === 'BK').length;
                 return `
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-4 py-3 font-semibold text-slate-500">${idx + 1}</td>
-                    <td class="px-4 py-3 font-extrabold text-indigo-700">${escapeHtml(formatMonthId(ym))}</td>
-                    <td class="px-4 py-3 text-center font-semibold">${tuks.size}</td>
-                    <td class="px-4 py-3 text-center font-bold text-emerald-600">${kCount}</td>
-                    <td class="px-4 py-3 text-center font-bold text-rose-600">${bkCount}</td>
-                    <td class="px-4 py-3 text-right font-extrabold text-slate-900">${items.length}</td>
+                  <tr class="hover:bg-indigo-50/35 transition-colors">
+                    <td class="px-4 py-3.5 text-center font-bold text-slate-400">${idx + 1}</td>
+                    <td class="px-4 py-3.5 font-extrabold text-indigo-700 text-[13px]">${escapeHtml(formatMonthId(ym))}</td>
+                    <td class="px-4 py-3.5 text-center"><span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">${tuks.size} TUK</span></td>
+                    <td class="px-4 py-3.5 text-center font-bold text-emerald-600">${kCount}</td>
+                    <td class="px-4 py-3.5 text-center font-bold text-rose-600">${bkCount}</td>
+                    <td class="px-4 py-3.5 text-right font-extrabold text-slate-900 text-[13px]">${items.length} Asesi</td>
                   </tr>`;
               }).join('')}
             </tbody>
           </table>`;
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
@@ -2429,54 +2481,87 @@
       if (summary) summary.textContent = `Menampilkan ${paged.length} dari ${filteredRecords.length} asesi`;
 
       if (paged.length === 0) {
-        container.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">Tidak ada data asesi yang sesuai filter.</div>';
+        container.innerHTML = `
+          <div class="p-12 text-center space-y-2 bg-slate-50/40">
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="user-x" class="w-5 h-5"></i>
+            </div>
+            <div class="text-xs font-bold text-slate-700">Tidak ada data asesi ditemukan</div>
+            <p class="text-[11px] text-slate-400">Sesuaikan filter pencarian di atas atau klik Reset Filter.</p>
+          </div>`;
         if (pagBar) pagBar.innerHTML = '';
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
       container.innerHTML = `
         <table class="w-full text-xs text-left border-collapse">
-          <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
+          <thead class="bg-slate-50/90 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
             <tr>
-              <th class="px-3.5 py-3 border-b">No</th>
-              <th class="px-3.5 py-3 border-b">NIK &amp; Nama Asesi</th>
-              <th class="px-3.5 py-3 border-b">Skema &amp; TUK</th>
-              <th class="px-3.5 py-3 border-b">Asesor &amp; Tgl Uji</th>
-              <th class="px-3.5 py-3 border-b">Blangko &amp; Sertifikat</th>
-              <th class="px-3.5 py-3 border-b text-center">Hasil</th>
-              <th class="px-3.5 py-3 border-b text-right">Aksi</th>
+              <th class="px-3.5 py-3.5 w-12 text-center">No</th>
+              <th class="px-3.5 py-3.5">Identitas Asesi</th>
+              <th class="px-3.5 py-3.5">Skema &amp; TUK</th>
+              <th class="px-3.5 py-3.5">Asesor &amp; Tgl Uji</th>
+              <th class="px-3.5 py-3.5">Blangko &amp; Sertifikat</th>
+              <th class="px-3.5 py-3.5 text-center">Status (Klik Ubah)</th>
+              <th class="px-3.5 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="divide-y divide-slate-100 bg-white">
             ${paged.map((r, idx) => {
               const isDup = duplicateRecordIds.has(r.id);
+              const isKompeten = (r.hasil || 'K') === 'K';
               return `
-                <tr class="${isDup ? 'bg-rose-50/70' : 'hover:bg-slate-50'}">
-                  <td class="px-3.5 py-2.5 font-semibold text-slate-500">${(currentPage - 1) * pageSize + idx + 1}</td>
-                  <td class="px-3.5 py-2.5">
-                    <div class="font-bold text-slate-900">${escapeHtml(formatAsesiTitleCase(r.nama))}</div>
-                    <div class="font-mono text-[11px] text-slate-500">${escapeHtml(r.nik || '-')}</div>
+                <tr class="group ${isDup ? 'bg-rose-50/70' : 'hover:bg-indigo-50/35'} transition-colors">
+                  <td class="px-3.5 py-3 text-center font-bold text-slate-400 group-hover:text-indigo-600">
+                    ${(currentPage - 1) * pageSize + idx + 1}
                   </td>
-                  <td class="px-3.5 py-2.5">
-                    <div class="font-bold text-indigo-700">${escapeHtml(r.nama_skema || '-')}</div>
-                    <div class="text-[11px] text-slate-500">${escapeHtml(r.tuk || '-')}</div>
+                  <td class="px-3.5 py-3">
+                    <div class="font-extrabold text-slate-900 text-[13px]">${escapeHtml(formatAsesiTitleCase(r.nama))}</div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span class="font-mono text-[11px] text-slate-500">${escapeHtml(r.nik || '-')}</span>
+                      ${r.nik ? `<button type="button" onclick="copyTextValue('${escapeHtml(r.nik)}', 'NIK')" class="text-slate-400 hover:text-indigo-600 transition" title="Salin NIK"><i data-lucide="copy" class="w-3 h-3"></i></button>` : ''}
+                    </div>
                   </td>
-                  <td class="px-3.5 py-2.5">
+                  <td class="px-3.5 py-3 space-y-1">
+                    <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-bold text-[11px]">${escapeHtml(r.nama_skema || '-')}</span>
+                    <div class="text-[11px] font-medium text-slate-600">${escapeHtml(r.tuk || '-')}</div>
+                  </td>
+                  <td class="px-3.5 py-3">
                     <div class="font-semibold text-slate-800">${escapeHtml(r.nama_asesor || '-')}</div>
-                    <div class="text-[11px] text-slate-500">${escapeHtml(formatDisplayDate(r.tgl_uji))}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5 inline-flex items-center gap-1">
+                      <i data-lucide="calendar" class="w-3 h-3 text-slate-400"></i>
+                      ${escapeHtml(formatDisplayDate(r.tgl_uji))}
+                    </div>
                   </td>
-                  <td class="px-3.5 py-2.5 font-mono text-[11px]">
-                    <div>Blk: <span class="font-semibold text-slate-700">${escapeHtml(r.nomor_blangko || '-')}</span></div>
-                    <div>Sert: <span class="font-semibold text-slate-700">${escapeHtml(r.nomor_sertifikat || '-')}</span></div>
+                  <td class="px-3.5 py-3 font-mono text-[11px] space-y-0.5">
+                    <div>
+                      <span class="text-slate-400">Blk:</span>
+                      ${r.nomor_blangko
+                        ? `<span class="font-semibold text-slate-700">${escapeHtml(r.nomor_blangko)}</span>`
+                        : `<span class="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 font-sans text-[10px] font-semibold">Belum diisi</span>`}
+                    </div>
+                    <div>
+                      <span class="text-slate-400">Sert:</span>
+                      <span class="font-semibold text-slate-700">${escapeHtml(r.nomor_sertifikat || '-')}</span>
+                    </div>
                   </td>
-                  <td class="px-3.5 py-2.5 text-center">
-                    <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${(r.hasil || 'K') === 'K' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-                      ${escapeHtml(r.hasil || 'K')}
-                    </span>
+                  <td class="px-3.5 py-3 text-center">
+                    <button type="button" onclick="quickToggleAsesiHasil('${r.id}')" title="Klik untuk mengganti status K / BK" class="px-2.5 py-1 rounded-full font-extrabold text-[11px] inline-flex items-center gap-1 transition cursor-pointer ${isKompeten ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-rose-100 hover:bg-rose-200 text-rose-800'}">
+                      <span class="w-1.5 h-1.5 rounded-full ${isKompeten ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
+                      <span>${isKompeten ? 'K' : 'BK'}</span>
+                    </button>
                   </td>
-                  <td class="px-3.5 py-2.5 text-right whitespace-nowrap space-x-2">
-                    <button type="button" onclick="openEditAsesiModal('${r.id}')" class="text-indigo-600 hover:underline font-bold">Edit</button>
-                    <button type="button" onclick="deleteAsesiRecord('${r.id}')" class="text-rose-600 hover:underline font-bold">Hapus</button>
+                  <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" onclick="openEditAsesiModal('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700 font-bold text-[11px] inline-flex items-center gap-1 transition" title="Edit Data Asesi">
+                        <i data-lucide="pencil" class="w-3 h-3"></i>
+                        <span>Edit</span>
+                      </button>
+                      <button type="button" onclick="deleteAsesiRecord('${r.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 transition" title="Hapus Data Asesi">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
                   </td>
                 </tr>`;
             }).join('')}
@@ -2484,6 +2569,7 @@
         </table>`;
 
       renderPaginationBar(pagBar, currentPage, totalPages);
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderPaginationBar(pagBar, page, totalPages) {
@@ -2492,12 +2578,42 @@
         pagBar.innerHTML = '';
         return;
       }
+      const pages = [];
+      const start = Math.max(1, page - 2);
+      const end = Math.min(totalPages, page + 2);
+      for (let i = start; i <= end; i++) pages.push(i);
+
       pagBar.innerHTML = `
-        <div class="text-slate-500">Halaman <strong>${page}</strong> dari <strong>${totalPages}</strong></div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="gotoPage(${page - 1})" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold">Sebelumnya</button>
-          <button type="button" onclick="gotoPage(${page + 1})" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white disabled:opacity-40 font-semibold">Berikutnya</button>
+        <div class="text-slate-500">Halaman <strong class="text-slate-800">${page}</strong> dari <strong class="text-slate-800">${totalPages}</strong></div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="gotoPage(${page - 1})" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold text-slate-700 transition">‹ Sebelumnya</button>
+          ${pages.map((p) => `
+            <button type="button" onclick="gotoPage(${p})" class="w-8 h-8 rounded-lg font-bold text-xs transition ${p === page ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+              ${p}
+            </button>`).join('')}
+          <button type="button" onclick="gotoPage(${page + 1})" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold text-slate-700 transition">Berikutnya ›</button>
         </div>`;
+    }
+
+    function quickToggleAsesiHasil(id) {
+      const idx = records.findIndex((r) => r.id === id);
+      if (idx === -1) return;
+      records[idx].hasil = (records[idx].hasil || 'K') === 'K' ? 'BK' : 'K';
+      saveRecords();
+      refreshAllViews();
+      showToast(`Status ${records[idx].nama} diubah menjadi ${records[idx].hasil}.`, 'info');
+    }
+
+    function copyTextValue(text, label = 'Teks') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} (${text}) disalin ke clipboard.`, 'success');
+      } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function filterByGroup(tukName, tglUji) {
