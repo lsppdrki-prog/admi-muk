@@ -25,7 +25,7 @@
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- LAYAR LOGIN ADMIN (Aman untuk GitHub Pages — Tanpa Hardcode Token/Password di Kode) -->
+  <!-- LAYAR LOGIN ADMIN (Akun Resmi: lsp.pdrki@gmail.com + Sinkronisasi Manual Google Sheets) -->
   <div id="adminLoginOverlay" class="fixed inset-0 z-[9000] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="p-6 bg-gradient-to-br from-[#181b28] via-indigo-950 to-slate-900 text-white">
@@ -35,27 +35,27 @@
           </div>
           <div>
             <div class="text-base font-extrabold tracking-tight">SIP-LSP PD RKI</div>
-            <div class="text-xs text-indigo-200">Gerbang Login Admin &amp; Sinkronisasi Cloud</div>
+            <div class="text-xs text-indigo-200">Login Admin Panel Sertifikasi</div>
           </div>
         </div>
         <p class="text-[11px] text-slate-300 mt-3 leading-relaxed">
-          Masukkan <strong>Token / Sandi Admin</strong> yang terdaftar pada <em>Script Properties</em> Google Apps Script Anda untuk mengakses database &amp; rekapitulasi UJK.
+          Masuk menggunakan akun resmi admin <strong>lsp.pdrki@gmail.com</strong>. Sinkronisasi ke Google Sheets dilakukan secara manual melalui tombol <strong>Sinkron Google Sheet</strong> di dalam dashboard.
         </p>
       </div>
 
       <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4 text-xs">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">URL Web App Google Apps Script (Opsional saat offline)</label>
-          <input id="loginGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-mono text-[11px]" />
+          <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Email Akun Admin *</label>
+          <input id="loginAdminEmail" type="email" required value="lsp.pdrki@gmail.com" placeholder="lsp.pdrki@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-bold text-slate-800" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Token / Sandi Admin *</label>
-            <input id="loginAdminToken" type="password" required placeholder="Masukkan token rahasia..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-semibold" />
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Password Admin *</label>
+            <input id="loginAdminPassword" type="password" required placeholder="Masukkan password admin..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-semibold" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tahun Sheet</label>
+            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Tahun Data</label>
             <select id="loginDataYear" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-slate-800">
               <option value="2026" selected>2026</option>
               <option value="2027">2027</option>
@@ -72,11 +72,8 @@
           <span>Masuk ke Admin Panel LSP</span>
         </button>
 
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Mode Offline / Demo Lokal?</span>
-          <button type="button" onclick="enterOfflineDemoMode()" class="font-bold text-indigo-600 hover:underline">
-            Masuk Tanpa Cloud &rarr;
-          </button>
+        <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 text-center">
+          Akses khusus administrator terdaftar LSP PD Ratu Kompetensi Indonesia.
         </div>
       </form>
     </div>
@@ -930,29 +927,29 @@
       <div class="p-5 space-y-3 text-xs max-h-[80vh] overflow-y-auto custom-scrollbar">
         <div id="skHistoryTableContainer" class="overflow-x-auto rounded-xl border border-slate-200"></div>
         <div class="flex justify-end pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeSkHistoryModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold">Tutup</button>
+          <button type="button" onclick="closeSkHistoryModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Tutup</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: SINKRONISASI & KONFIGURASI GOOGLE SHEETS CLOUD -->
+  <!-- MODAL: SINKRONISASI MANUAL GOOGLE SHEETS CLOUD -->
   <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-3.5 bg-emerald-950 text-white flex items-center justify-between">
         <div>
           <h3 class="text-sm font-bold flex items-center gap-2">
             <i data-lucide="cloud" class="w-4 h-4 text-emerald-400"></i>
-            <span>Sinkronisasi Cloud Google Sheets (Skala 24.000+ Data/Tahun)</span>
+            <span>Sinkronisasi Manual Google Apps Script &amp; Google Sheets</span>
           </h3>
-          <p class="text-[11px] text-emerald-200 mt-0.5">Terhubung aman ke Google Apps Script menggunakan Token Sesi (SessionStorage)</p>
+          <p class="text-[11px] text-emerald-200 mt-0.5">Terautentikasi sebagai <strong>lsp.pdrki@gmail.com</strong> (Skala 24.000+ Data/Tahun)</p>
         </div>
         <button onclick="closeCloudSyncModal()" class="text-emerald-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-4 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Web App URL Google Apps Script</label>
+            <label class="block font-bold text-slate-700 mb-1">Web App URL Google Apps Script (/exec)</label>
             <input id="cfgGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]" />
           </div>
           <div>
@@ -966,20 +963,26 @@
           </div>
         </div>
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Token / Sandi Admin (Hanya disimpan di Session Tab Browser)</label>
-          <input id="cfgGasToken" type="password" placeholder="Masukkan token rahasia Script Properties..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Akun Admin Terhubung</label>
+            <input id="cfgGasEmail" type="email" readonly value="lsp.pdrki@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 font-bold text-slate-700" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Password Admin Google Apps Script</label>
+            <input id="cfgGasPassword" type="password" placeholder="Masukkan password admin..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
         </div>
 
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-[11px] text-slate-600">
-          <div><strong>Status Koneksi:</strong> <span id="modalCloudStatusText" class="font-bold text-slate-800">Belum terhubung</span></div>
+          <div><strong>Mode Sinkronisasi:</strong> <span id="modalCloudStatusText" class="font-bold text-slate-800">Manual (Klik Pull / Push saat siap)</span></div>
           <div><strong>Sinkronisasi Terakhir:</strong> <span id="modalLastSyncText">-</span></div>
-          <div class="text-slate-400">Catatan: Token tidak pernah disimpan di kode GitHub maupun localStorage permanen demi keamanan.</div>
+          <div class="text-slate-400">Pastikan deployment Google Apps Script diatur ke <em>Execute as: Me</em> dan <em>Who has access: Anyone</em>.</div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
           <button type="button" onclick="saveCloudConfigOnly()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
-            Simpan Konfigurasi
+            Simpan URL
           </button>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="pullFromGoogleSheets(true)" id="btnPullCloud" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold inline-flex items-center gap-1.5">
@@ -988,7 +991,7 @@
             </button>
             <button type="button" onclick="pushToGoogleSheets()" id="btnPushCloud" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5">
               <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-              <span>Kirim Semua ke Sheet (Push)</span>
+              <span>Kirim ke Sheet (Push)</span>
             </button>
           </div>
         </div>
@@ -1006,17 +1009,32 @@
     const DRIVE_LINKS_KEY = 'sip_lsp_pdrki_drive_links_v1';
     const CLOUD_URL_KEY = 'sip_lsp_pdrki_gas_url_v1';
     const CLOUD_YEAR_KEY = 'sip_lsp_pdrki_gas_year_v1';
-    const SESSION_TOKEN_KEY = 'sip_lsp_pdrki_session_token_v1';
-    const SESSION_AUTH_MODE_KEY = 'sip_lsp_pdrki_session_mode_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbx5GnTqpKyd-3iiDWDBFBHSWumX502yzBtJzbLw00Uo/exec';
+    const ALLOWED_ADMIN_EMAIL = 'lsp.pdrki@gmail.com';
+    const SESSION_EMAIL_KEY = 'sip_lsp_pdrki_session_email_v1';
+    const SESSION_PASS_KEY = 'sip_lsp_pdrki_session_pass_v1';
+    const SESSION_AUTH_MODE_KEY = 'sip_lsp_pdrki_session_auth_mode_v1';
     const LAST_SYNC_KEY = 'sip_lsp_pdrki_last_sync_v1';
 
     let records = [];
     let filteredRecords = [];
-    let skHistoryLogs = [];
     let masterTuks = [];
     let masterAsesors = [];
     let monthlyDriveLinks = [];
-    const DRIVE_FOLDER_PRESETS = [
+    let skHistoryLogs = [];
+    let selectedTuks = new Set();
+    let selectedSkemas = new Set();
+    let selectedAsesors = new Set();
+    let duplicateRecordIds = new Set();
+    let duplicateOnlyFilter = false;
+    let viewMode = 'tuk';
+    let currentPage = 1;
+    let pageSize = 10;
+    let chartMonthlyInstance = null;
+    let chartSkemaInstance = null;
+    let chartAsesorInstance = null;
+
+    const DRIVE_FOLDER_OPTIONS = [
       '01. Dokumen AK 01',
       '02. Dokumen AK 02',
       '03. Dokumen AK 05',
@@ -1024,415 +1042,24 @@
       '05. SK Hasil Sertifikasi Kompetensi',
       '06. Foto Kegiatan Dengan Stam Tanggal'
     ];
-    let selectedDriveKets = new Set();
-    let chartInstances = { monthly: null, skema: null, asesor: null };
-    let chartsVisible = true;
-    let selectedTuks = new Set();
-    let selectedSkemas = new Set();
-    let selectedAsesors = new Set();
-    let expandedGroupKeys = new Set();
-    let expandedMonthKeys = new Set();
-    let duplicateRecordIds = new Set();
-    let gantiSkemaNikSet = new Set();
-    let filterDuplicateOnly = false;
-    let activeMenu = 'dashboard';
-    let viewMode = 'tuk';
-    let currentPage = 1;
-    let pageSize = 10;
+    let selectedDriveKetSet = new Set(DRIVE_FOLDER_OPTIONS);
 
-    function toggleMobileSidebar() {
-      const sb = document.getElementById('appSidebar');
-      const bd = document.getElementById('sidebarBackdrop');
-      if (!sb || !bd) return;
-      sb.classList.toggle('-translate-x-full');
-      bd.classList.toggle('hidden');
-    }
-
-    function navigateSection(sectionKey) {
-      activeMenu = sectionKey;
-      const navButtons = {
-        'dashboard': 'navDashboard',
-        'rekap-asesor': 'navRekapAsesor',
-        'tabel-ujk': 'navTabelUjk',
-        'data-asesi': 'navDataAsesi',
-        'ganti-skema': 'navGantiSkema',
-        'master-data': 'navMasterData',
-        'arsip-drive': 'navArsipDrive'
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
       };
-      Object.entries(navButtons).forEach(([k, navId]) => {
-        const navBtn = document.getElementById(navId);
-        if (!navBtn) return;
-        if (k === sectionKey) {
-          navBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-sm transition';
-        } else {
-          navBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white text-xs font-medium transition';
-        }
-      });
-
-      const secKpi = document.getElementById('sectionDashboard');
-      const secForm = document.getElementById('sectionFormInput');
-      const secCharts = document.getElementById('sectionCharts');
-      const secRekap = document.getElementById('sectionRekapAsesor');
-      const secTabel = document.getElementById('sectionTabelUjk');
-      const secGantiSkema = document.getElementById('sectionGantiSkema');
-      const secMaster = document.getElementById('sectionMasterData');
-      const secDrive = document.getElementById('sectionArsipDrive');
-      const rightCol = document.getElementById('rightWorkspaceCol');
-      const headerTitle = document.getElementById('headerPageTitle');
-      const breadcrumb = document.getElementById('headerBreadcrumbCurrent');
-      const tabelHeading = document.getElementById('tabelUjkHeading');
-      const tabelSub = document.getElementById('tabelUjkSubheading');
-      const switcher = document.getElementById('viewModeSwitcher');
-
-      if (sectionKey === 'dashboard') {
-        secKpi?.classList.remove('hidden');
-        secForm?.classList.remove('hidden');
-        secCharts?.classList.remove('hidden');
-        secRekap?.classList.remove('hidden');
-        secTabel?.classList.remove('hidden');
-        secGantiSkema?.classList.remove('hidden');
-        secMaster?.classList.add('hidden');
-        secDrive?.classList.remove('hidden');
-        switcher?.classList.remove('hidden');
-        if (rightCol) rightCol.className = 'xl:col-span-8 space-y-5 min-w-0';
-        if (headerTitle) headerTitle.textContent = 'Rekapitulasi Pelaksanaan UJK & Kinerja Asesor';
-        if (breadcrumb) breadcrumb.textContent = 'Dashboard & Rekap';
-        if (tabelHeading) tabelHeading.firstElementChild.textContent = 'Tabel Rekapitulasi Uji Kompetensi';
-        if (tabelSub) tabelSub.textContent = 'Klik nama TUK untuk melihat daftar peserta, isi blangko/sertifikat, atau cetak SK Pleno';
-      } else if (sectionKey === 'rekap-asesor') {
-        secKpi?.classList.add('hidden');
-        secForm?.classList.add('hidden');
-        secCharts?.classList.remove('hidden');
-        secRekap?.classList.remove('hidden');
-        secTabel?.classList.add('hidden');
-        secGantiSkema?.classList.add('hidden');
-        secMaster?.classList.add('hidden');
-        secDrive?.classList.add('hidden');
-        if (rightCol) rightCol.className = 'xl:col-span-12 space-y-5 min-w-0';
-        if (headerTitle) headerTitle.textContent = 'Rekap Bulanan & Jumlah Asesi per Asesor';
-        if (breadcrumb) breadcrumb.textContent = 'Rekap Bulan & Asesor';
-      } else if (sectionKey === 'tabel-ujk') {
-        secKpi?.classList.add('hidden');
-        secForm?.classList.add('hidden');
-        secCharts?.classList.add('hidden');
-        secRekap?.classList.add('hidden');
-        secTabel?.classList.remove('hidden');
-        secGantiSkema?.classList.add('hidden');
-        secMaster?.classList.add('hidden');
-        secDrive?.classList.add('hidden');
-        switcher?.classList.remove('hidden');
-        if (rightCol) rightCol.className = 'xl:col-span-12 space-y-5 min-w-0';
-        if (headerTitle) headerTitle.textContent = 'Tabel Rekapitulasi UJK Berdasarkan TUK & Jadwal';
-        if (breadcrumb) breadcrumb.textContent = 'Tabel Rekap UJK (TUK)';
-        if (tabelHeading) tabelHeading.firstElementChild.textContent = 'Tabel Rekapitulasi UJK (Per TUK & Jadwal)';
-        if (tabelSub) tabelSub.textContent = 'Gunakan filter multi-TUK, Skema, atau Asesor di bawah — klik baris TUK untuk melihat peserta atau cetak SK Pleno';
-        setViewMode('tuk');
-      } else if (sectionKey === 'data-asesi') {
-        secKpi?.classList.add('hidden');
-        secForm?.classList.add('hidden');
-        secCharts?.classList.add('hidden');
-        secRekap?.classList.add('hidden');
-        secTabel?.classList.remove('hidden');
-        secGantiSkema?.classList.add('hidden');
-        secMaster?.classList.add('hidden');
-        secDrive?.classList.add('hidden');
-        switcher?.classList.add('hidden');
-        if (rightCol) rightCol.className = 'xl:col-span-12 space-y-5 min-w-0';
-        if (headerTitle) headerTitle.textContent = 'Master Data Asesi & Identitas Lengkap Peserta';
-        if (breadcrumb) breadcrumb.textContent = 'Data Asesi';
-        if (tabelHeading) tabelHeading.firstElementChild.textContent = 'Daftar Seluruh Peserta Asesi & Identitas Lengkap';
-        if (tabelSub) tabelSub.textContent = 'Menampilkan NIK, Nama Lengkap, Skema, TUK, Tanggal Uji, Asesor, No. Blangko, No. Sertifikat, dan Hasil K/BK';
-        setViewMode('all');
-      } else if (sectionKey === 'ganti-skema') {
-        secKpi?.classList.add('hidden');
-        secForm?.classList.add('hidden');
-        secCharts?.classList.add('hidden');
-        secRekap?.classList.add('hidden');
-        secTabel?.classList.add('hidden');
-        secGantiSkema?.classList.remove('hidden');
-        secMaster?.classList.add('hidden');
-        secDrive?.classList.add('hidden');
-        if (rightCol) rightCol.className = 'xl:col-span-12 space-y-5 min-w-0';
-        if (headerTitle) headerTitle.textContent = 'Rekap Data UJK Ganti Skema (Multi-Skema per NIK)';
-        if (breadcrumb) breadcrumb.textContent = 'UJK Ganti Skema';
-        renderGantiSkemaRecap();
-      } else if (sectionKey === 'master-data') {
-        secKpi?.classList.add('hidden');
-        secForm?.classList.add('hidden');
-        secCharts?.classList.add('hidden');
-        secRekap?.classList.add('hidden');
-        secTabel?.classList.add('hidden');
-        secGantiSkema?.classList.add('hidden');
-        secMaster?.classList.remove('hidden');
-        secDrive?.classList.add('hidden');
-        if (rightCol) rightCol.className = 'xl:col-span-12 space-y-5 min-w-0';
-        if (headerTitle) headerTitle.textContent = 'Master Data Nama TUK & Asesor Kompetensi';
-        if (breadcrumb) breadcrumb.textContent = 'Master TUK & Asesor';
-        renderMasterDataTables();
-      } else if (sectionKey === 'arsip-drive') {
-        secKpi?.classList.add('hidden');
-        secForm?.classList.add('hidden');
-        secCharts?.classList.add('hidden');
-        secRekap?.classList.add('hidden');
-        secTabel?.classList.add('hidden');
-        secGantiSkema?.classList.add('hidden');
-        secMaster?.classList.add('hidden');
-        secDrive?.classList.remove('hidden');
-        if (rightCol) rightCol.className = 'xl:col-span-12 space-y-5 min-w-0';
-        if (headerTitle) headerTitle.textContent = 'Arsip Link Google Drive Periode Bulanan';
-        if (breadcrumb) breadcrumb.textContent = 'Arsip Drive Bulanan';
-        renderMonthlyDriveLinks();
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      const sb = document.getElementById('appSidebar');
-      if (sb && !sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
-        toggleMobileSidebar();
-      }
-    }
-
-    function getCloudSettings() {
-      return {
-        url: (localStorage.getItem(CLOUD_URL_KEY) || '').trim(),
-        year: (localStorage.getItem(CLOUD_YEAR_KEY) || String(new Date().getFullYear())).trim(),
-        token: (sessionStorage.getItem(SESSION_TOKEN_KEY) || '').trim(),
-        mode: sessionStorage.getItem(SESSION_AUTH_MODE_KEY) || ''
-      };
-    }
-
-    function updateCloudStatusIndicators() {
-      const cfg = getCloudSettings();
-      const sideStatus = document.getElementById('cloudStatusBadge');
-      const yearBadge = document.getElementById('sidebarActiveYearBadge');
-      const topBtnLabel = document.getElementById('btnCloudSyncLabel');
-      const modalStatus = document.getElementById('modalCloudStatusText');
-      const modalLastSync = document.getElementById('modalLastSyncText');
-
-      if (yearBadge) yearBadge.textContent = cfg.year;
-      if (modalLastSync) modalLastSync.textContent = localStorage.getItem(LAST_SYNC_KEY) || 'Belum pernah sinkron';
-
-      if (cfg.url && cfg.token) {
-        if (sideStatus) {
-          sideStatus.className = 'flex items-center gap-2 text-emerald-400 font-semibold';
-          sideStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Google Sheet Terhubung</span>';
-        }
-        if (topBtnLabel) topBtnLabel.textContent = `Sinkron Sheet (${cfg.year})`;
-        if (modalStatus) {
-          modalStatus.textContent = `Terhubung ke Sheet Data_UJK_${cfg.year}`;
-          modalStatus.className = 'font-bold text-emerald-700';
-        }
-      } else {
-        if (sideStatus) {
-          sideStatus.className = 'flex items-center gap-2 text-amber-400 font-semibold';
-          sideStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mode Lokal / Offline</span>';
-        }
-        if (topBtnLabel) topBtnLabel.textContent = 'Hubungkan Google Sheet';
-        if (modalStatus) {
-          modalStatus.textContent = 'Mode Lokal (URL / Token belum diisi)';
-          modalStatus.className = 'font-bold text-amber-700';
-        }
-      }
-    }
-
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      const url = document.getElementById('loginGasUrl').value.trim();
-      const token = document.getElementById('loginAdminToken').value.trim();
-      const year = document.getElementById('loginDataYear').value;
-      const errBox = document.getElementById('loginErrorBox');
-      const btn = document.getElementById('btnLoginSubmit');
-
-      if (!token) return;
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.innerHTML = '<span>Memverifikasi Token...</span>';
-
-      try {
-        if (url) {
-          const pingUrl = `${url}${url.includes('?') ? '&' : '?'}action=ping&token=${encodeURIComponent(token)}`;
-          const res = await fetch(pingUrl);
-          const data = await res.json();
-          if (!data.ok) {
-            throw new Error(data.error || 'Token Admin ditolak oleh Google Apps Script.');
-          }
-          localStorage.setItem(CLOUD_URL_KEY, url);
-          localStorage.setItem(CLOUD_YEAR_KEY, year);
-          sessionStorage.setItem(SESSION_TOKEN_KEY, token);
-          sessionStorage.setItem(SESSION_AUTH_MODE_KEY, 'cloud');
-          document.getElementById('adminLoginOverlay').classList.add('hidden');
-          updateCloudStatusIndicators();
-          await pullFromGoogleSheets(false);
-        } else {
-          if (token.length < 4) {
-            throw new Error('Token lokal minimal 4 karakter.');
-          }
-          localStorage.setItem(CLOUD_YEAR_KEY, year);
-          sessionStorage.setItem(SESSION_TOKEN_KEY, token);
-          sessionStorage.setItem(SESSION_AUTH_MODE_KEY, 'local');
-          document.getElementById('adminLoginOverlay').classList.add('hidden');
-          updateCloudStatusIndicators();
-          showToast('Berhasil masuk dalam Mode Lokal (tanpa URL Google Apps Script).', 'success');
-        }
-      } catch (err) {
-        errBox.textContent = err.message || 'Gagal memverifikasi login.';
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Admin Panel LSP</span>';
-        lucide.createIcons();
-      }
-    }
-
-    function enterOfflineDemoMode() {
-      sessionStorage.setItem(SESSION_AUTH_MODE_KEY, 'offline');
-      document.getElementById('adminLoginOverlay').classList.add('hidden');
-      updateCloudStatusIndicators();
-      showToast('Masuk dalam Mode Offline / Demo Lokal.', 'info');
-    }
-
-    function handleAdminLogout() {
-      sessionStorage.removeItem(SESSION_TOKEN_KEY);
-      sessionStorage.removeItem(SESSION_AUTH_MODE_KEY);
-      document.getElementById('loginAdminToken').value = '';
-      document.getElementById('adminLoginOverlay').classList.remove('hidden');
-      showToast('Sesi dikunci. Masukkan token kembali untuk masuk.', 'info');
-    }
-
-    function openCloudSyncModal() {
-      const cfg = getCloudSettings();
-      document.getElementById('cfgGasUrl').value = cfg.url;
-      document.getElementById('cfgGasYear').value = cfg.year;
-      document.getElementById('cfgGasToken').value = cfg.token;
-      updateCloudStatusIndicators();
-      document.getElementById('cloudSyncModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeCloudSyncModal() {
-      document.getElementById('cloudSyncModal').classList.add('hidden');
-    }
-
-    function saveCloudConfigOnly() {
-      const url = document.getElementById('cfgGasUrl').value.trim();
-      const year = document.getElementById('cfgGasYear').value;
-      const token = document.getElementById('cfgGasToken').value.trim();
-      localStorage.setItem(CLOUD_URL_KEY, url);
-      localStorage.setItem(CLOUD_YEAR_KEY, year);
-      if (token) sessionStorage.setItem(SESSION_TOKEN_KEY, token);
-      updateCloudStatusIndicators();
-      showToast('Konfigurasi Google Sheets disimpan di sesi browser.', 'success');
-    }
-
-    async function pullFromGoogleSheets(forceNoCache = true) {
-      saveCloudConfigOnly();
-      const cfg = getCloudSettings();
-      if (!cfg.url || !cfg.token) {
-        showToast('Isi URL Web App Google Apps Script dan Token Admin terlebih dahulu.', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('btnPullCloud');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Menarik Data...';
-      }
-
-      try {
-        const fetchUrl = `${cfg.url}${cfg.url.includes('?') ? '&' : '?'}action=fetchAll&year=${encodeURIComponent(cfg.year)}&token=${encodeURIComponent(cfg.token)}${forceNoCache ? '&nocache=1' : ''}`;
-        const res = await fetch(fetchUrl);
-        const data = await res.json();
-        if (!data.ok) {
-          throw new Error(data.error || 'Gagal menarik data dari Google Sheets.');
-        }
-
-        if (Array.isArray(data.records) && data.records.length > 0) {
-          records = data.records;
-          saveRecords();
-        }
-        if (Array.isArray(data.masterTuks) && data.masterTuks.length > 0) {
-          masterTuks = data.masterTuks;
-        }
-        if (Array.isArray(data.masterAsesors) && data.masterAsesors.length > 0) {
-          masterAsesors = data.masterAsesors;
-        }
-        saveMasterData();
-        if (Array.isArray(data.monthlyDriveLinks) && data.monthlyDriveLinks.length > 0) {
-          monthlyDriveLinks = data.monthlyDriveLinks;
-          saveMonthlyDriveLinks();
-        }
-        if (Array.isArray(data.skHistoryLogs) && data.skHistoryLogs.length > 0) {
-          skHistoryLogs = data.skHistoryLogs;
-          saveSkHistory();
-        }
-
-        const syncStamp = new Date().toLocaleString('id-ID');
-        localStorage.setItem(LAST_SYNC_KEY, syncStamp);
-        updateCloudStatusIndicators();
-        populateFilterOptions();
-        applyFilters();
-        renderMasterDataTables();
-        renderMonthlyDriveLinks();
-        closeCloudSyncModal();
-        showToast(`Sinkronisasi Pull berhasil (${data.totalRecords || records.length} baris dari Sheet ${cfg.year})!`, 'success');
-      } catch (err) {
-        showToast(err.message || 'Gagal terhubung ke Google Sheets.', 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="cloud-download" class="w-3.5 h-3.5"></i><span>Tarik Data (Pull)</span>';
-          lucide.createIcons();
-        }
-      }
-    }
-
-    async function pushToGoogleSheets() {
-      saveCloudConfigOnly();
-      const cfg = getCloudSettings();
-      if (!cfg.url || !cfg.token) {
-        showToast('Isi URL Web App Google Apps Script dan Token Admin terlebih dahulu.', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('btnPushCloud');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Mengirim Batch...';
-      }
-
-      try {
-        const res = await fetch(cfg.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            token: cfg.token,
-            action: 'syncFullState',
-            year: cfg.year,
-            records,
-            masterTuks,
-            masterAsesors,
-            monthlyDriveLinks,
-            skHistoryLogs
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          throw new Error(data.error || 'Gagal mengirim data ke Google Sheets.');
-        }
-
-        const syncStamp = new Date().toLocaleString('id-ID');
-        localStorage.setItem(LAST_SYNC_KEY, syncStamp);
-        updateCloudStatusIndicators();
-        closeCloudSyncModal();
-        showToast(`Berhasil mengirim ${data.savedCount || records.length} data ke Google Sheets (${cfg.year})!`, 'success');
-      } catch (err) {
-        showToast(err.message || 'Gagal melakukan Push ke Google Sheets.', 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i><span>Kirim Semua ke Sheet (Push)</span>';
-          lucide.createIcons();
-        }
-      }
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
     }
 
     function escapeHtml(str) {
@@ -1444,44 +1071,275 @@
         .replace(/'/g, '&#39;');
     }
 
-    function encodeKeyAttr(str) {
-      return encodeURIComponent(String(str ?? ''));
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     }
 
-    function decodeKeyAttr(str) {
+    function getCloudSettings() {
+      let rawUrl = (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_GAS_URL).trim();
+      if (rawUrl.endsWith('/dev')) {
+        rawUrl = rawUrl.replace(/\/dev$/, '/exec');
+      }
+      return {
+        url: rawUrl,
+        year: (localStorage.getItem(CLOUD_YEAR_KEY) || String(new Date().getFullYear())).trim(),
+        email: (sessionStorage.getItem(SESSION_EMAIL_KEY) || ALLOWED_ADMIN_EMAIL).trim(),
+        password: (sessionStorage.getItem(SESSION_PASS_KEY) || '').trim(),
+        mode: sessionStorage.getItem(SESSION_AUTH_MODE_KEY) || ''
+      };
+    }
+
+    function openCloudSyncModal() {
+      const cfg = getCloudSettings();
+      const urlInput = document.getElementById('cfgGasUrl');
+      const yearSelect = document.getElementById('cfgGasYear');
+      const emailInput = document.getElementById('cfgGasEmail');
+      const passInput = document.getElementById('cfgGasPassword');
+      if (urlInput) urlInput.value = cfg.url || DEFAULT_GAS_URL;
+      if (yearSelect) yearSelect.value = cfg.year || '2026';
+      if (emailInput) emailInput.value = cfg.email || ALLOWED_ADMIN_EMAIL;
+      if (passInput && cfg.password) passInput.value = cfg.password;
+      updateCloudStatusIndicators();
+      document.getElementById('cloudSyncModal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCloudSyncModal() {
+      document.getElementById('cloudSyncModal')?.classList.add('hidden');
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem(SESSION_PASS_KEY);
+      sessionStorage.removeItem(SESSION_AUTH_MODE_KEY);
+      const passInput = document.getElementById('loginAdminPassword');
+      if (passInput) passInput.value = '';
+      document.getElementById('adminLoginOverlay')?.classList.remove('hidden');
+      updateCloudStatusIndicators();
+    }
+
+    let autoSyncTimer = null;
+
+    function updateCloudStatusIndicators() {
+      const cfg = getCloudSettings();
+      const lastSync = localStorage.getItem(LAST_SYNC_KEY) || '-';
+      const badgeEl = document.getElementById('cloudStatusBadge');
+      const yearBadge = document.getElementById('sidebarActiveYearBadge');
+      const modalStatus = document.getElementById('modalCloudStatusText');
+      const modalLast = document.getElementById('modalLastSyncText');
+      if (yearBadge) yearBadge.textContent = cfg.year || '2026';
+      if (badgeEl) {
+        if (cfg.url && cfg.password) {
+          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Auto-Sync Cloud Aktif</span>';
+        } else {
+          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Mode Lokal Siap</span>';
+        }
+      }
+      if (modalStatus) {
+        modalStatus.textContent = cfg.url ? `Terhubung ke Google Apps Script (Sheet ${cfg.year})` : 'Belum diatur';
+      }
+      if (modalLast) modalLast.textContent = lastSync;
+    }
+
+    function saveCloudConfigOnly() {
+      const rawUrl = (document.getElementById('cfgGasUrl')?.value || '').trim().replace(/\/dev$/, '/exec');
+      const year = (document.getElementById('cfgGasYear')?.value || '2026').trim();
+      const pass = (document.getElementById('cfgGasPassword')?.value || '').trim();
+      if (rawUrl) localStorage.setItem(CLOUD_URL_KEY, rawUrl);
+      if (year) localStorage.setItem(CLOUD_YEAR_KEY, year);
+      if (pass) sessionStorage.setItem(SESSION_PASS_KEY, pass);
+      updateCloudStatusIndicators();
+      showToast('Konfigurasi Google Apps Script tersimpan.', 'success');
+    }
+
+    function scheduleAutoCloudSync() {
+      const cfg = getCloudSettings();
+      if (!cfg.url || !cfg.password) return;
+      if (autoSyncTimer) clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        pushToGoogleSheets(true);
+      }, 1500);
+    }
+
+    async function pullFromGoogleSheets(showNotification = true) {
+      const cfg = getCloudSettings();
+      const urlInput = document.getElementById('cfgGasUrl')?.value.trim();
+      const yearInput = document.getElementById('cfgGasYear')?.value.trim();
+      const passInput = document.getElementById('cfgGasPassword')?.value.trim();
+      const targetUrl = (urlInput || cfg.url || DEFAULT_GAS_URL).replace(/\/dev$/, '/exec');
+      const targetYear = yearInput || cfg.year || '2026';
+      const targetPass = passInput || cfg.password;
+
+      if (!targetUrl || !targetPass) {
+        if (showNotification) showToast('Lengkapi URL Web App & Password Admin terlebih dahulu.', 'error');
+        return false;
+      }
+
+      const btnPull = document.getElementById('btnPullCloud');
+      if (btnPull) btnPull.disabled = true;
+
       try {
-        return decodeURIComponent(String(str ?? ''));
-      } catch (e) {
-        return String(str ?? '');
+        const query = new URLSearchParams({
+          action: 'fetchAll',
+          year: targetYear,
+          email: cfg.email || ALLOWED_ADMIN_EMAIL,
+          password: targetPass,
+          nocache: '1'
+        });
+        const res = await fetch(`${targetUrl}?${query.toString()}`, { method: 'GET' });
+        const data = await res.json();
+        if (!data.ok) {
+          if (showNotification) showToast(data.error || 'Gagal menarik data dari Google Sheets.', 'error');
+          return false;
+        }
+
+        if (Array.isArray(data.records) && data.records.length > 0) {
+          records = data.records;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+        if (Array.isArray(data.masterTuks) && data.masterTuks.length > 0) {
+          masterTuks = data.masterTuks;
+          localStorage.setItem(MASTER_TUK_KEY, JSON.stringify(masterTuks));
+        }
+        if (Array.isArray(data.masterAsesors) && data.masterAsesors.length > 0) {
+          masterAsesors = data.masterAsesors;
+          localStorage.setItem(MASTER_ASESOR_KEY, JSON.stringify(masterAsesors));
+        }
+        if (Array.isArray(data.monthlyDriveLinks) && data.monthlyDriveLinks.length > 0) {
+          monthlyDriveLinks = data.monthlyDriveLinks;
+          localStorage.setItem(DRIVE_LINKS_KEY, JSON.stringify(monthlyDriveLinks));
+        }
+        if (Array.isArray(data.skHistoryLogs) && data.skHistoryLogs.length > 0) {
+          skHistoryLogs = data.skHistoryLogs;
+          localStorage.setItem(SK_HISTORY_KEY, JSON.stringify(skHistoryLogs));
+        }
+
+        localStorage.setItem(CLOUD_URL_KEY, targetUrl);
+        localStorage.setItem(CLOUD_YEAR_KEY, targetYear);
+        localStorage.setItem(LAST_SYNC_KEY, new Date().toLocaleString('id-ID'));
+
+        refreshDuplicateAudit();
+        populateFilterOptions();
+        renderMasterDataTables();
+        renderMonthlyDriveLinks();
+        updateSkHistoryBadge();
+        updateCloudStatusIndicators();
+        applyFilters();
+
+        if (showNotification) {
+          showToast(`Berhasil menarik ${data.totalRecords || records.length} data dari Google Sheets (${targetYear}).`, 'success');
+        }
+        return true;
+      } catch (err) {
+        if (showNotification) {
+          showToast('Tidak dapat menjangkau Google Apps Script. Pastikan deployment diset ke "Anyone" dan URL berakhiran /exec.', 'error');
+        }
+        return false;
+      } finally {
+        if (btnPull) btnPull.disabled = false;
       }
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-slate-900 text-white border-slate-700'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-1');
-        setTimeout(() => el.remove(), 300);
-      }, 3600);
+    async function pushToGoogleSheets(silent = false) {
+      const cfg = getCloudSettings();
+      const urlInput = document.getElementById('cfgGasUrl')?.value.trim();
+      const yearInput = document.getElementById('cfgGasYear')?.value.trim();
+      const passInput = document.getElementById('cfgGasPassword')?.value.trim();
+      const targetUrl = (urlInput || cfg.url || DEFAULT_GAS_URL).replace(/\/dev$/, '/exec');
+      const targetYear = yearInput || cfg.year || '2026';
+      const targetPass = passInput || cfg.password;
+
+      if (!targetUrl || !targetPass) {
+        if (!silent) showToast('Lengkapi URL Web App & Password Admin terlebih dahulu.', 'error');
+        return false;
+      }
+
+      const btnPush = document.getElementById('btnPushCloud');
+      if (btnPush) btnPush.disabled = true;
+
+      try {
+        const res = await fetch(targetUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncFullState',
+            email: cfg.email || ALLOWED_ADMIN_EMAIL,
+            password: targetPass,
+            year: targetYear,
+            records,
+            masterTuks,
+            masterAsesors,
+            monthlyDriveLinks,
+            skHistoryLogs
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          if (!silent) showToast(data.error || 'Gagal mengirim data ke Google Sheets.', 'error');
+          return false;
+        }
+
+        localStorage.setItem(CLOUD_URL_KEY, targetUrl);
+        localStorage.setItem(CLOUD_YEAR_KEY, targetYear);
+        localStorage.setItem(LAST_SYNC_KEY, new Date().toLocaleString('id-ID'));
+        updateCloudStatusIndicators();
+        if (!silent) {
+          showToast(`Sinkronisasi selesai (${data.savedCount ?? records.length} baris tersimpan ke Google Sheets).`, 'success');
+        }
+        return true;
+      } catch (err) {
+        if (!silent) {
+          showToast('Gagal terhubung ke Google Apps Script. Periksa URL /exec dan izin deployment.', 'error');
+        }
+        return false;
+      } finally {
+        if (btnPush) btnPush.disabled = false;
+      }
     }
 
-    function saveRecords() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      refreshDuplicateAudit();
-    }
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = (document.getElementById('loginAdminEmail')?.value || '').trim().toLowerCase();
+      const password = (document.getElementById('loginAdminPassword')?.value || '').trim();
+      const year = (document.getElementById('loginDataYear')?.value || '2026').trim();
+      const errBox = document.getElementById('loginErrorBox');
+      const btn = document.getElementById('btnLoginSubmit');
 
-    function saveSkHistory() {
-      localStorage.setItem(SK_HISTORY_KEY, JSON.stringify(skHistoryLogs));
-      updateSkHistoryBadge();
+      if (errBox) errBox.classList.add('hidden');
+
+      if (email !== ALLOWED_ADMIN_EMAIL) {
+        if (errBox) {
+          errBox.textContent = `Akses ditolak. Gunakan akun admin resmi ${ALLOWED_ADMIN_EMAIL}.`;
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (!password) {
+        if (errBox) {
+          errBox.textContent = 'Masukkan Password Admin terlebih dahulu.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+
+      try {
+        sessionStorage.setItem(SESSION_EMAIL_KEY, email);
+        sessionStorage.setItem(SESSION_PASS_KEY, password);
+        sessionStorage.setItem(SESSION_AUTH_MODE_KEY, 'authenticated');
+        localStorage.setItem(CLOUD_YEAR_KEY, year);
+        if (!localStorage.getItem(CLOUD_URL_KEY)) {
+          localStorage.setItem(CLOUD_URL_KEY, DEFAULT_GAS_URL);
+        }
+
+        document.getElementById('adminLoginOverlay')?.classList.add('hidden');
+        updateCloudStatusIndicators();
+        showToast('Berhasil masuk sebagai Admin LSP PD RKI. Memeriksa sinkronisasi Google Sheets...', 'success');
+        pullFromGoogleSheets(false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function updateSkHistoryBadge() {
@@ -1489,2865 +1347,27 @@
       if (el) el.textContent = skHistoryLogs.length;
     }
 
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      refreshDuplicateAudit();
+      scheduleAutoCloudSync();
+    }
+
     function saveMasterData() {
       localStorage.setItem(MASTER_TUK_KEY, JSON.stringify(masterTuks));
       localStorage.setItem(MASTER_ASESOR_KEY, JSON.stringify(masterAsesors));
+      scheduleAutoCloudSync();
     }
 
-    function detectSkemaFromSertifikat(noSertifikat) {
-      const clean = String(noSertifikat || '').trim();
-      if (!clean) return '';
-      if (clean.includes('9111')) return 'Housekeeper';
-      if (clean.includes('5322')) return 'Caretaker 1';
-      if (clean.includes('5311')) return 'Babysitter 1';
-      return '';
-    }
-
-    function terbilangIndo(n) {
-      const num = parseInt(n, 10);
-      if (isNaN(num) || num < 0) return '';
-      if (num === 0) return 'nol';
-      const satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
-      if (num < 12) return satuan[num];
-      if (num < 20) return satuan[num - 10] + ' belas';
-      if (num < 100) {
-        const puluh = Math.floor(num / 10);
-        const sisa = num % 10;
-        return satuan[puluh] + ' puluh' + (sisa > 0 ? ' ' + satuan[sisa] : '');
-      }
-      if (num < 200) return 'seratus' + (num - 100 > 0 ? ' ' + terbilangIndo(num - 100) : '');
-      if (num < 1000) {
-        const ratus = Math.floor(num / 100);
-        const sisa = num % 100;
-        return satuan[ratus] + ' ratus' + (sisa > 0 ? ' ' + terbilangIndo(sisa) : '');
-      }
-      return String(num);
-    }
-
-    function formatMonthIndo(ym) {
-      if (!ym || !ym.includes('-')) return ym || '-';
-      const [y, m] = ym.split('-');
-      const names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      return `${names[parseInt(m, 10) - 1] || m} ${y}`;
-    }
-
-    function formatDateFullIndo(isoDate) {
-      if (!isoDate || !isoDate.includes('-')) return isoDate || '-';
-      const [y, m, d] = isoDate.split('-');
-      const names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      return `${parseInt(d, 10)} ${names[parseInt(m, 10) - 1] || m} ${y}`;
-    }
-
-    function getDayNameIndo(isoDate) {
-      if (!isoDate || !isoDate.includes('-')) return 'Senin';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      return days[dt.getDay()] || 'Senin';
-    }
-
-    function buildDefaultMasterTuks() {
-      return [
-        { id: 'tuk_1', kode: 'TUK-001', nama: 'BLKLN DISNAKERIN CILACAP', kota: 'Cilacap' },
-        { id: 'tuk_2', kode: 'TUK-002', nama: 'BIC MAJALENGKA', kota: 'Majalengka' },
-        { id: 'tuk_3', kode: 'TUK-003', nama: 'BIC LAMPUNG', kota: 'Lampung' },
-        { id: 'tuk_4', kode: 'TUK-004', nama: 'BIC WONOSOBO', kota: 'Wonosobo' }
-      ];
-    }
-
-    function buildDefaultMasterAsesors() {
-      return [
-        { id: 'asr_1', met: 'MET.000.001101 2022', nama: 'Leli Nurlaeli', nik: '3301014502880001', skema: 'Housekeeper', masaBerlaku: '2027-08-15', hp: '081226001101', email: 'leli.asesor@gmail.com', kota: 'Cilacap', status: 'Aktif' },
-        { id: 'asr_2', met: 'MET.000.001102 2022', nama: 'Siti Rahmawati', nik: '3301015206900002', skema: 'Caretaker 1', masaBerlaku: '2027-09-20', hp: '081226001102', email: 'siti.asesor@gmail.com', kota: 'Banyumas', status: 'Aktif' },
-        { id: 'asr_3', met: 'MET.000.001103 2022', nama: 'Dewi Anggraini', nik: '3301016109910003', skema: 'Babysitter 1', masaBerlaku: '2027-11-10', hp: '081226001103', email: 'dewi.asesor@gmail.com', kota: 'Cilacap', status: 'Aktif' },
-        { id: 'asr_4', met: 'MET.000.001104 2022', nama: 'Rina Kurniawati', nik: '3307014803890004', skema: 'Caretaker 1', masaBerlaku: '2028-01-12', hp: '081226001104', email: 'rina.asesor@gmail.com', kota: 'Wonosobo', status: 'Aktif' }
-      ];
-    }
-
-    function syncMasterFromRecords() {
-      let changed = false;
-      records.forEach((r) => {
-        const tukName = (r.tuk || '').trim();
-        if (tukName && !masterTuks.some((t) => t.nama.toLowerCase() === tukName.toLowerCase())) {
-          masterTuks.push({ id: 'tuk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), kode: '-', nama: tukName, kota: '-' });
-          changed = true;
-        }
-        const asrName = (r.nama_asesor || '').trim();
-        if (asrName && !masterAsesors.some((a) => a.nama.toLowerCase() === asrName.toLowerCase())) {
-          masterAsesors.push({ id: 'asr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), met: '-', nama: asrName, nik: '-', skema: r.nama_skema || '-', masaBerlaku: '', hp: '-', email: '-', kota: '-', status: 'Aktif' });
-          changed = true;
-        }
-      });
-      if (changed) saveMasterData();
-    }
-
-    function handleAddMasterTuk(e) {
-      e.preventDefault();
-      const kode = document.getElementById('mstTukKode').value.trim();
-      const nama = document.getElementById('mstTukNama').value.trim().toUpperCase();
-      const kota = document.getElementById('mstTukKota').value.trim();
-      if (!nama) return;
-      if (masterTuks.some((t) => t.nama.toLowerCase() === nama.toLowerCase())) {
-        showToast(`TUK "${nama}" sudah terdaftar di Master Data!`, 'error');
-        return;
-      }
-      masterTuks.push({ id: 'tuk_' + Date.now(), kode: kode || '-', nama, kota: kota || '-' });
-      saveMasterData();
-      populateFilterOptions();
-      renderMasterDataTables();
-      document.getElementById('mstTukKode').value = '';
-      document.getElementById('mstTukNama').value = '';
-      document.getElementById('mstTukKota').value = '';
-      showToast(`Master TUK "${nama}" berhasil ditambahkan.`, 'success');
-    }
-
-    function handleAddMasterAsesor(e) {
-      e.preventDefault();
-      const met = document.getElementById('mstAsesorMet').value.trim();
-      const nama = document.getElementById('mstAsesorNama').value.trim();
-      const nik = document.getElementById('mstAsesorNik')?.value.trim() || '-';
-      const skema = document.getElementById('mstAsesorSkema').value.trim();
-      const masaBerlaku = document.getElementById('mstAsesorMasaBerlaku')?.value || '';
-      const hp = document.getElementById('mstAsesorHp')?.value.trim() || '-';
-      const kota = document.getElementById('mstAsesorKota')?.value.trim() || '-';
-      const status = document.getElementById('mstAsesorStatus')?.value || 'Aktif';
-      if (!nama) return;
-      if (masterAsesors.some((a) => a.nama.toLowerCase() === nama.toLowerCase())) {
-        showToast(`Asesor "${nama}" sudah terdaftar di Master Data!`, 'error');
-        return;
-      }
-      masterAsesors.push({ id: 'asr_' + Date.now(), met: met || '-', nama, nik, skema: skema || '-', masaBerlaku, hp, email: '-', kota, status });
-      saveMasterData();
-      populateFilterOptions();
-      renderMasterDataTables();
-      document.getElementById('mstAsesorMet').value = '';
-      document.getElementById('mstAsesorNama').value = '';
-      if (document.getElementById('mstAsesorNik')) document.getElementById('mstAsesorNik').value = '';
-      document.getElementById('mstAsesorSkema').value = '';
-      if (document.getElementById('mstAsesorMasaBerlaku')) document.getElementById('mstAsesorMasaBerlaku').value = '';
-      if (document.getElementById('mstAsesorHp')) document.getElementById('mstAsesorHp').value = '';
-      if (document.getElementById('mstAsesorKota')) document.getElementById('mstAsesorKota').value = '';
-      showToast(`Master Asesor "${nama}" berhasil ditambahkan.`, 'success');
-    }
-
-    function deleteMasterTuk(id) {
-      masterTuks = masterTuks.filter((t) => t.id !== id);
-      saveMasterData();
-      populateFilterOptions();
-      renderMasterDataTables();
-      showToast('Master TUK dihapus.', 'info');
-    }
-
-    function deleteMasterAsesor(id) {
-      masterAsesors = masterAsesors.filter((a) => a.id !== id);
-      saveMasterData();
-      populateFilterOptions();
-      renderMasterDataTables();
-      showToast('Master Asesor dihapus.', 'info');
-    }
-
-    function downloadAsesorExcelTemplate() {
-      const sampleRows = [
-        {
-          'NO': 1,
-          'NO REG MET': 'MET.000.001101 2022',
-          'NAMA LENGKAP & GELAR ASESOR': 'Leli Nurlaeli, S.Pd.',
-          'NIK': '3301014502880001',
-          'SKEMA KOMPETENSI': 'Housekeeper, Caretaker 1',
-          'MASA BERLAKU SERTIFIKAT': '2027-08-15',
-          'NO HP / WHATSAPP': '081226001101',
-          'EMAIL': 'leli.asesor@gmail.com',
-          'DOMISILI / KOTA': 'Cilacap',
-          'STATUS AKTIF': 'Aktif'
-        },
-        {
-          'NO': 2,
-          'NO REG MET': 'MET.000.001102 2022',
-          'NAMA LENGKAP & GELAR ASESOR': 'Siti Rahmawati, S.Kep.',
-          'NIK': '3301015206900002',
-          'SKEMA KOMPETENSI': 'Caretaker 1',
-          'MASA BERLAKU SERTIFIKAT': '2027-09-20',
-          'NO HP / WHATSAPP': '081226001102',
-          'EMAIL': 'siti.asesor@gmail.com',
-          'DOMISILI / KOTA': 'Banyumas',
-          'STATUS AKTIF': 'Aktif'
-        },
-        {
-          'NO': 3,
-          'NO REG MET': 'MET.000.001103 2022',
-          'NAMA LENGKAP & GELAR ASESOR': 'Dewi Anggraini, A.Md.Keb.',
-          'NIK': '3301016109910003',
-          'SKEMA KOMPETENSI': 'Babysitter 1',
-          'MASA BERLAKU SERTIFIKAT': '2027-11-10',
-          'NO HP / WHATSAPP': '081226001103',
-          'EMAIL': 'dewi.asesor@gmail.com',
-          'DOMISILI / KOTA': 'Cilacap',
-          'STATUS AKTIF': 'Aktif'
-        },
-        {
-          'NO': 4,
-          'NO REG MET': 'MET.000.001104 2022',
-          'NAMA LENGKAP & GELAR ASESOR': 'Rina Kurniawati',
-          'NIK': '3307014803890004',
-          'SKEMA KOMPETENSI': 'Caretaker 1, Housekeeper',
-          'MASA BERLAKU SERTIFIKAT': '2028-01-12',
-          'NO HP / WHATSAPP': '081226001104',
-          'EMAIL': 'rina.asesor@gmail.com',
-          'DOMISILI / KOTA': 'Wonosobo',
-          'STATUS AKTIF': 'Aktif'
-        }
-      ];
-
-      const guideRows = [
-        { 'Nama Kolom': 'NO', 'Wajib/Opsional': 'Opsional', 'Keterangan & Format Pengisian': 'Nomor urut (1, 2, 3, dst.)' },
-        { 'Nama Kolom': 'NO REG MET', 'Wajib/Opsional': 'Wajib', 'Keterangan & Format Pengisian': 'Nomor Registrasi Asesor Kompetensi dari BNSP (Contoh: MET.000.001101 2022)' },
-        { 'Nama Kolom': 'NAMA LENGKAP & GELAR ASESOR', 'Wajib/Opsional': 'Wajib', 'Keterangan & Format Pengisian': 'Nama lengkap dan gelar resmi asesor (otomatis menjadi pilihan baku di dropdown input jadwal & edit asesi)' },
-        { 'Nama Kolom': 'NIK', 'Wajib/Opsional': 'Opsional', 'Keterangan & Format Pengisian': '16 digit Nomor Induk Kependudukan (NIK) Asesor untuk keperluan pelaporan BNSP & SPT' },
-        { 'Nama Kolom': 'SKEMA KOMPETENSI', 'Wajib/Opsional': 'Wajib', 'Keterangan & Format Pengisian': 'Skema sertifikasi yang dikuasai asesor (Contoh: Housekeeper, Caretaker 1, Babysitter 1)' },
-        { 'Nama Kolom': 'MASA BERLAKU SERTIFIKAT', 'Wajib/Opsional': 'Opsional', 'Keterangan & Format Pengisian': 'Tanggal berakhirnya sertifikat asesor BNSP dengan format YYYY-MM-DD (Contoh: 2027-08-15)' },
-        { 'Nama Kolom': 'NO HP / WHATSAPP', 'Wajib/Opsional': 'Opsional', 'Keterangan & Format Pengisian': 'Nomor telepon/WA aktif asesor (Contoh: 081226001101)' },
-        { 'Nama Kolom': 'EMAIL', 'Wajib/Opsional': 'Opsional', 'Keterangan & Format Pengisian': 'Alamat email aktif asesor' },
-        { 'Nama Kolom': 'DOMISILI / KOTA', 'Wajib/Opsional': 'Opsional', 'Keterangan & Format Pengisian': 'Kota/Kabupaten tempat tinggal asesor (Contoh: Cilacap, Banyumas, Wonosobo)' },
-        { 'Nama Kolom': 'STATUS AKTIF', 'Wajib/Opsional': 'Opsional', 'Keterangan & Format Pengisian': 'Isi Aktif atau Non-Aktif (Default: Aktif)' }
-      ];
-
-      const wsData = XLSX.utils.json_to_sheet(sampleRows);
-      wsData['!cols'] = [
-        { wch: 5 }, { wch: 24 }, { wch: 32 }, { wch: 20 }, { wch: 26 },
-        { wch: 24 }, { wch: 18 }, { wch: 25 }, { wch: 18 }, { wch: 14 }
-      ];
-
-      const wsGuide = XLSX.utils.json_to_sheet(guideRows);
-      wsGuide['!cols'] = [{ wch: 30 }, { wch: 16 }, { wch: 82 }];
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, wsData, 'Template_Master_Asesor_Lengkap');
-      XLSX.utils.book_append_sheet(wb, wsGuide, 'Petunjuk_Pengisian');
-      XLSX.writeFile(wb, 'Template_Master_Data_Asesor_Menyeluruh_LSP_PDRKI.xlsx');
-      showToast('File Template_Master_Data_Asesor_Menyeluruh_LSP_PDRKI.xlsx berhasil diunduh!', 'success');
-    }
-
-    function handleImportAsesorExcel(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const wb = XLSX.read(ev.target.result, { type: 'binary' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-          let added = 0;
-          let updated = 0;
-
-          rows.forEach((row, idx) => {
-            const nama = String(row['NAMA LENGKAP & GELAR ASESOR'] || row['NAMA ASESOR'] || row['Nama Asesor'] || row['NAMA'] || '').trim();
-            if (!nama) return;
-            const met = String(row['NO REG MET'] || row['MET'] || row['No. Reg MET'] || '').trim() || '-';
-            const nik = String(row['NIK'] || row['NIK ASESOR'] || '').trim() || '-';
-            const skema = String(row['SKEMA KOMPETENSI'] || row['SKEMA UTAMA'] || row['Skema'] || row['SKEMA'] || '').trim() || '-';
-            const masaBerlaku = String(row['MASA BERLAKU SERTIFIKAT'] || row['Masa Berlaku'] || '').trim();
-            const hp = String(row['NO HP / WHATSAPP'] || row['NO HP'] || row['WhatsApp'] || '').trim() || '-';
-            const email = String(row['EMAIL'] || row['Email'] || '').trim() || '-';
-            const kota = String(row['DOMISILI / KOTA'] || row['DOMISILI'] || row['KOTA'] || '').trim() || '-';
-            const rawStatus = String(row['STATUS AKTIF'] || row['STATUS'] || 'Aktif').trim();
-            const status = rawStatus.toLowerCase().includes('non') ? 'Non-Aktif' : 'Aktif';
-
-            const existing = masterAsesors.find((a) => a.nama.toLowerCase() === nama.toLowerCase() || (met !== '-' && String(a.met || '').toLowerCase() === met.toLowerCase()));
-            if (existing) {
-              existing.nama = nama;
-              if (met !== '-') existing.met = met;
-              if (nik !== '-') existing.nik = nik;
-              if (skema !== '-') existing.skema = skema;
-              if (masaBerlaku) existing.masaBerlaku = masaBerlaku;
-              if (hp !== '-') existing.hp = hp;
-              if (email !== '-') existing.email = email;
-              if (kota !== '-') existing.kota = kota;
-              existing.status = status;
-              updated++;
-            } else {
-              masterAsesors.push({
-                id: 'asr_' + Date.now() + '_' + idx,
-                met,
-                nama,
-                nik,
-                skema,
-                masaBerlaku,
-                hp,
-                email,
-                kota,
-                status
-              });
-              added++;
-            }
-          });
-
-          saveMasterData();
-          populateFilterOptions();
-          renderMasterDataTables();
-          showToast(`Impor Data Asesor Menyeluruh selesai: ${added} ditambahkan, ${updated} diperbarui!`, 'success');
-        } catch (err) {
-          showToast('Gagal membaca file Excel Asesor. Gunakan format template yang disediakan.', 'error');
-        }
-        event.target.value = '';
-      };
-      reader.readAsBinaryString(file);
-    }
-
-    function populateNormalizeDropdowns() {
-      const type = document.getElementById('normEntityType')?.value || 'tuk';
-      const srcSel = document.getElementById('normSourceName');
-      const tgtSel = document.getElementById('normTargetName');
-      if (!srcSel || !tgtSel) return;
-
-      if (type === 'tuk') {
-        const txNames = [...new Set(records.map((r) => (r.tuk || '').trim()).filter(Boolean))].sort();
-        const mstNames = [...new Set(masterTuks.map((t) => t.nama.trim()))].sort();
-        srcSel.innerHTML = '<option value="">-- Pilih Nama TUK di Data --</option>' + txNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-        tgtSel.innerHTML = '<option value="">-- Pilih Nama TUK Master Baku --</option>' + mstNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      } else {
-        const txNames = [...new Set(records.map((r) => (r.nama_asesor || '').trim()).filter(Boolean))].sort();
-        const mstNames = [...new Set(masterAsesors.map((a) => a.nama.trim()))].sort();
-        srcSel.innerHTML = '<option value="">-- Pilih Nama Asesor di Data --</option>' + txNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-        tgtSel.innerHTML = '<option value="">-- Pilih Nama Asesor Master Baku --</option>' + mstNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      }
-    }
-
-    function renderMasterDataTables() {
-      const tukEl = document.getElementById('masterTukTableContainer');
-      const asrEl = document.getElementById('masterAsesorTableContainer');
-      const badgeTuk = document.getElementById('badgeMasterTukCount');
-      const badgeAsr = document.getElementById('badgeMasterAsesorCount');
-
-      if (badgeTuk) badgeTuk.textContent = `${masterTuks.length} TUK`;
-      if (badgeAsr) badgeAsr.textContent = `${masterAsesors.length} Asesor`;
-
-      if (tukEl) {
-        tukEl.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-800 text-white text-[10px] uppercase">
-                <th class="px-3 py-2 w-10 text-center">No</th>
-                <th class="px-3 py-2">Kode</th>
-                <th class="px-3 py-2">Nama TUK Resmi</th>
-                <th class="px-3 py-2">Kota</th>
-                <th class="px-3 py-2 text-center">Asesi</th>
-                <th class="px-3 py-2 text-center w-14">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              ${masterTuks.map((t, i) => {
-                const cnt = records.filter((r) => (r.tuk || '').trim().toLowerCase() === t.nama.toLowerCase()).length;
-                return `
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 text-center font-bold text-slate-500">${i + 1}</td>
-                    <td class="px-3 py-2 font-mono text-[11px] text-slate-600">${escapeHtml(t.kode)}</td>
-                    <td class="px-3 py-2 font-bold text-slate-900">${escapeHtml(t.nama)}</td>
-                    <td class="px-3 py-2 text-slate-600">${escapeHtml(t.kota)}</td>
-                    <td class="px-3 py-2 text-center font-bold text-violet-700">${cnt}</td>
-                    <td class="px-3 py-2 text-center">
-                      <button type="button" onclick="deleteMasterTuk('${t.id}')" class="p-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        `;
-      }
-
-      if (asrEl) {
-        asrEl.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-800 text-white text-[10px] uppercase">
-                <th class="px-2.5 py-2 w-9 text-center">No</th>
-                <th class="px-2.5 py-2">No. Reg MET</th>
-                <th class="px-2.5 py-2">Nama &amp; NIK Asesor</th>
-                <th class="px-2.5 py-2">Skema &amp; Masa Berlaku</th>
-                <th class="px-2.5 py-2">Kontak &amp; Domisili</th>
-                <th class="px-2.5 py-2 text-center">Status</th>
-                <th class="px-2.5 py-2 text-center">Asesi</th>
-                <th class="px-2.5 py-2 text-center w-12">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              ${masterAsesors.map((a, i) => {
-                const cnt = records.filter((r) => (r.nama_asesor || '').trim().toLowerCase() === a.nama.toLowerCase()).length;
-                const isNonAktif = String(a.status || 'Aktif').toLowerCase().includes('non');
-                return `
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-2.5 py-2 text-center font-bold text-slate-500">${i + 1}</td>
-                    <td class="px-2.5 py-2 font-mono text-[11px] text-slate-700">${escapeHtml(a.met)}</td>
-                    <td class="px-2.5 py-2">
-                      <div class="font-bold text-slate-900">${escapeHtml(a.nama)}</div>
-                      <div class="font-mono text-[10px] text-slate-400">NIK: ${escapeHtml(a.nik || '-')}</div>
-                    </td>
-                    <td class="px-2.5 py-2">
-                      <div class="font-semibold text-indigo-700">${escapeHtml(a.skema)}</div>
-                      <div class="text-[10px] text-slate-500">Berlaku: ${a.masaBerlaku ? formatDateFullIndo(a.masaBerlaku) : '-'}</div>
-                    </td>
-                    <td class="px-2.5 py-2 text-[11px] text-slate-600">
-                      <div>${escapeHtml(a.hp || '-')}</div>
-                      <div class="text-[10px] text-slate-400">${escapeHtml(a.kota || '-')}</div>
-                    </td>
-                    <td class="px-2.5 py-2 text-center">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isNonAktif ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'}">${escapeHtml(a.status || 'Aktif')}</span>
-                    </td>
-                    <td class="px-2.5 py-2 text-center font-bold text-indigo-700">${cnt}</td>
-                    <td class="px-2.5 py-2 text-center">
-                      <button type="button" onclick="deleteMasterAsesor('${a.id}')" class="p-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        `;
-      }
-
-      populateNormalizeDropdowns();
-      lucide.createIcons();
-    }
-
-    function toggleChartsVisibility() {
-      chartsVisible = !chartsVisible;
-      const body = document.getElementById('chartsGridBody');
-      const btn = document.getElementById('btnToggleCharts');
-      if (body) body.classList.toggle('hidden', !chartsVisible);
-      if (btn) {
-        btn.innerHTML = chartsVisible
-          ? '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i><span>Sembunyikan Grafik</span>'
-          : '<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Tampilkan Grafik</span>';
-      }
-      if (chartsVisible) renderDashboardCharts();
-      lucide.createIcons();
-    }
-
-    function renderDashboardCharts() {
-      if (typeof Chart === 'undefined' || !chartsVisible) return;
-
-      const ctxMonthly = document.getElementById('chartMonthlyTrend')?.getContext('2d');
-      const ctxSkema = document.getElementById('chartSkemaDist')?.getContext('2d');
-      const ctxAsesor = document.getElementById('chartAsesorBar')?.getContext('2d');
-
-      if (ctxMonthly) {
-        const months = [...new Set(filteredRecords.map((r) => String(r.tgl_uji || '').slice(0, 7)).filter((ym) => ym.length === 7))].sort();
-        const labels = months.map((ym) => formatMonthIndo(ym));
-        const dataK = months.map((ym) => filteredRecords.filter((r) => String(r.tgl_uji || '').startsWith(ym) && r.hasil === 'K').length);
-        const dataBK = months.map((ym) => filteredRecords.filter((r) => String(r.tgl_uji || '').startsWith(ym) && r.hasil === 'BK').length);
-
-        if (chartInstances.monthly) chartInstances.monthly.destroy();
-        chartInstances.monthly = new Chart(ctxMonthly, {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              { label: 'Kompeten (K)', data: dataK, backgroundColor: '#10b981', borderRadius: 6 },
-              { label: 'Belum Kompeten (BK)', data: dataBK, backgroundColor: '#f43f5e', borderRadius: 6 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
-            scales: { x: { stacked: true, ticks: { font: { size: 10 } } }, y: { stacked: true, beginAtZero: true, ticks: { font: { size: 10 } } } }
-          }
-        });
-      }
-
-      if (ctxSkema) {
-        const skemaMap = new Map();
-        filteredRecords.forEach((r) => {
-          const s = (r.nama_skema || 'Lainnya').trim();
-          skemaMap.set(s, (skemaMap.get(s) || 0) + 1);
-        });
-        const sLabels = Array.from(skemaMap.keys());
-        const sValues = Array.from(skemaMap.values());
-
-        if (chartInstances.skema) chartInstances.skema.destroy();
-        chartInstances.skema = new Chart(ctxSkema, {
-          type: 'doughnut',
-          data: {
-            labels: sLabels,
-            datasets: [{
-              data: sValues,
-              backgroundColor: ['#4f46e5', '#0ea5e9', '#f59e0b', '#10b981', '#8b5cf6'],
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
-          }
-        });
-      }
-
-      if (ctxAsesor) {
-        const asrMap = new Map();
-        filteredRecords.forEach((r) => {
-          const a = (r.nama_asesor || 'Tanpa Asesor').trim();
-          asrMap.set(a, (asrMap.get(a) || 0) + 1);
-        });
-        const sortedAsr = Array.from(asrMap.entries()).sort((a, b) => b[1] - a[1]);
-
-        if (chartInstances.asesor) chartInstances.asesor.destroy();
-        chartInstances.asesor = new Chart(ctxAsesor, {
-          type: 'bar',
-          data: {
-            labels: sortedAsr.map((x) => x[0]),
-            datasets: [{
-              label: 'Asesi Diuji',
-              data: sortedAsr.map((x) => x[1]),
-              backgroundColor: '#6366f1',
-              borderRadius: 6
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
-          }
-        });
-      }
-    }
-
-    function handleNormalizeMasterName(e) {
-      e.preventDefault();
-      const type = document.getElementById('normEntityType').value;
-      const oldName = document.getElementById('normSourceName').value;
-      const newName = document.getElementById('normTargetName').value;
-      if (!oldName || !newName || oldName === newName) {
-        showToast('Pilih nama lama dan nama Master baku yang berbeda.', 'error');
-        return;
-      }
-
-      let updatedCount = 0;
-      records.forEach((r) => {
-        if (type === 'tuk' && (r.tuk || '').trim() === oldName) {
-          r.tuk = newName;
-          updatedCount++;
-        } else if (type === 'asesor' && (r.nama_asesor || '').trim() === oldName) {
-          r.nama_asesor = newName;
-          updatedCount++;
-        }
-      });
-
-      saveRecords();
-      populateFilterOptions();
-      applyFilters();
-      renderMasterDataTables();
-      showToast(`Berhasil menyeragamkan ${updatedCount} baris data dari "${oldName}" menjadi "${newName}"!`, 'success');
-    }
-
-    function buildDefaultDriveLinks() {
-      return [
-        {
-          id: 'drv_1',
-          periode: '2026-11',
-          label: 'Arsip UJK November 2026 — BLKLN Cilacap & BIC Majalengka',
-          url: 'https://drive.google.com/drive/folders/1LSP-PDRKI-NOV2026-ARSIP',
-          catatan: '01. Dokumen AK 01, 02. Dokumen AK 02, 03. Dokumen AK 05, 04. Berita Acara Pleno, 05. SK Hasil Sertifikasi Kompetensi, 06. Foto Kegiatan Dengan Stam Tanggal',
-          createdAt: '24/11/2026'
-        },
-        {
-          id: 'drv_2',
-          periode: '2026-10',
-          label: 'Arsip UJK Oktober 2026 — BIC Lampung',
-          url: 'https://drive.google.com/drive/folders/1LSP-PDRKI-OKT2026-ARSIP',
-          catatan: '01. Dokumen AK 01, 02. Dokumen AK 02, 03. Dokumen AK 05, 05. SK Hasil Sertifikasi Kompetensi',
-          createdAt: '20/10/2026'
-        }
-      ];
-    }
-
-    function renderDriveKetChecklist() {
-      const container = document.getElementById('drvKetChecklist');
-      const labelEl = document.getElementById('drvKetLabel');
-      if (!container) return;
-
-      container.innerHTML = DRIVE_FOLDER_PRESETS.map((item) => {
-        const checked = selectedDriveKets.has(item);
-        return `
-          <label class="flex items-center gap-2.5 px-3 py-2.5 hover:bg-slate-50 cursor-pointer transition ${checked ? 'bg-teal-50/60' : ''}">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDriveKetItem('${encodeKeyAttr(item)}')" class="rounded text-teal-600 focus:ring-teal-500" />
-            <i data-lucide="folder-check" class="w-4 h-4 ${checked ? 'text-teal-600' : 'text-slate-500'} shrink-0"></i>
-            <span class="text-xs font-medium text-slate-800">${escapeHtml(item)}</span>
-          </label>
-        `;
-      }).join('');
-
-      if (labelEl) {
-        if (selectedDriveKets.size === 0) {
-          labelEl.textContent = 'Pilih folder berkas...';
-          labelEl.className = 'truncate text-slate-500';
-        } else if (selectedDriveKets.size === DRIVE_FOLDER_PRESETS.length) {
-          labelEl.textContent = 'Semua 6 Folder Lengkap';
-          labelEl.className = 'truncate text-teal-700 font-bold';
-        } else if (selectedDriveKets.size === 1) {
-          labelEl.textContent = [...selectedDriveKets][0];
-          labelEl.className = 'truncate text-slate-900 font-semibold';
-        } else {
-          labelEl.textContent = `${selectedDriveKets.size} Folder Dipilih`;
-          labelEl.className = 'truncate text-teal-700 font-bold';
-        }
-      }
-      lucide.createIcons();
-    }
-
-    function toggleDriveKetDropdown() {
-      const menu = document.getElementById('drvKetDropdownMenu');
-      if (!menu) return;
-      renderDriveKetChecklist();
-      menu.classList.toggle('hidden');
-    }
-
-    function toggleDriveKetItem(encodedItem) {
-      const item = decodeKeyAttr(encodedItem);
-      if (selectedDriveKets.has(item)) selectedDriveKets.delete(item);
-      else selectedDriveKets.add(item);
-      renderDriveKetChecklist();
-    }
-
-    function toggleAllDriveKet(selectAll) {
-      selectedDriveKets.clear();
-      if (selectAll) {
-        DRIVE_FOLDER_PRESETS.forEach((item) => selectedDriveKets.add(item));
-      }
-      renderDriveKetChecklist();
+    function saveSkHistory() {
+      localStorage.setItem(SK_HISTORY_KEY, JSON.stringify(skHistoryLogs));
+      updateSkHistoryBadge();
+      scheduleAutoCloudSync();
     }
 
     function saveMonthlyDriveLinks() {
       localStorage.setItem(DRIVE_LINKS_KEY, JSON.stringify(monthlyDriveLinks));
       updateDriveLinksBadges();
+      scheduleAutoCloudSync();
     }
-
-    function updateDriveLinksBadges() {
-      const sideBadge = document.getElementById('sidebarDriveCount');
-      const cardBadge = document.getElementById('badgeDriveCount');
-      if (sideBadge) sideBadge.textContent = monthlyDriveLinks.length;
-      if (cardBadge) cardBadge.textContent = `${monthlyDriveLinks.length} Link Tersimpan`;
-    }
-
-    function handleSaveMonthlyDriveLink(e) {
-      e.preventDefault();
-      const periode = document.getElementById('drvPeriodeBulan').value;
-      const label = document.getElementById('drvLabelFolder').value.trim();
-      const url = document.getElementById('drvGoogleUrl').value.trim();
-      const orderedSelected = DRIVE_FOLDER_PRESETS.filter((p) => selectedDriveKets.has(p));
-      const catatan = orderedSelected.length > 0 ? orderedSelected.join(', ') : '-';
-      if (!periode || !label || !url) return;
-
-      monthlyDriveLinks.unshift({
-        id: 'drv_' + Date.now(),
-        periode,
-        label,
-        url,
-        catatan,
-        createdAt: new Date().toLocaleDateString('id-ID')
-      });
-
-      saveMonthlyDriveLinks();
-      renderMonthlyDriveLinks();
-      document.getElementById('drvLabelFolder').value = '';
-      document.getElementById('drvGoogleUrl').value = '';
-      selectedDriveKets.clear();
-      renderDriveKetChecklist();
-      document.getElementById('drvKetDropdownMenu')?.classList.add('hidden');
-      showToast(`Link Google Drive periode ${formatMonthIndo(periode)} berhasil disimpan!`, 'success');
-    }
-
-    function deleteMonthlyDriveLink(id) {
-      monthlyDriveLinks = monthlyDriveLinks.filter((d) => d.id !== id);
-      saveMonthlyDriveLinks();
-      renderMonthlyDriveLinks();
-      showToast('Tautan Google Drive dihapus.', 'info');
-    }
-
-    function copyMonthlyDriveUrl(encodedUrl) {
-      const url = decodeKeyAttr(encodedUrl);
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Tautan Google Drive berhasil disalin ke clipboard!', 'success');
-      } catch (err) {
-        showToast('Gagal menyalin tautan.', 'error');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function renderMonthlyDriveLinks() {
-      updateDriveLinksBadges();
-      const container = document.getElementById('driveLinksTableContainer');
-      if (!container) return;
-
-      const sorted = [...monthlyDriveLinks].sort((a, b) => b.periode.localeCompare(a.periode));
-      if (sorted.length === 0) {
-        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Belum ada link Google Drive periode bulanan yang disimpan.</div>';
-        return;
-      }
-
-      container.innerHTML = `
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-800 text-white text-[10px] uppercase">
-              <th class="px-3 py-2.5 w-10 text-center">No</th>
-              <th class="px-3 py-2.5 w-36">Periode Bulan</th>
-              <th class="px-3 py-2.5">Nama Folder / TUK</th>
-              <th class="px-3 py-2.5">Keterangan Berkas</th>
-              <th class="px-3 py-2.5 text-center w-44">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            ${sorted.map((d, idx) => {
-              const folderItems = String(d.catatan || '').split(',').map((s) => s.trim()).filter((s) => s && s !== '-');
-              const folderBadgesHtml = folderItems.length > 0
-                ? `<div class="flex flex-wrap gap-1">${folderItems.map((f) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-medium"><i data-lucide="folder" class="w-3 h-3 text-teal-600"></i>${escapeHtml(f)}</span>`).join('')}</div>`
-                : '<span class="text-slate-400">-</span>';
-              return `
-                <tr class="hover:bg-slate-50">
-                  <td class="px-3 py-2.5 text-center font-bold text-slate-500">${idx + 1}</td>
-                  <td class="px-3 py-2.5">
-                    <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 font-bold text-[11px]">${formatMonthIndo(d.periode)}</span>
-                  </td>
-                  <td class="px-3 py-2.5">
-                    <div class="font-bold text-slate-900">${escapeHtml(d.label)}</div>
-                    <div class="text-[10px] font-mono text-slate-400 truncate max-w-xs">${escapeHtml(d.url)}</div>
-                  </td>
-                  <td class="px-3 py-2.5">${folderBadgesHtml}</td>
-                  <td class="px-3 py-2.5 text-center">
-                    <div class="inline-flex items-center gap-1">
-                      <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-[11px] inline-flex items-center gap-1 transition">
-                        <i data-lucide="external-link" class="w-3 h-3"></i>
-                        <span>Buka</span>
-                      </a>
-                      <button type="button" onclick="copyMonthlyDriveUrl('${encodeKeyAttr(d.url)}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Salin Link">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                      </button>
-                      <button type="button" onclick="deleteMonthlyDriveLink('${d.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
-      lucide.createIcons();
-    }
-
-    function buildSeedRecords() {
-      const sampleBatches = [
-        {
-          tuk: 'BLKLN DISNAKERIN CILACAP',
-          tgl_uji: '2026-11-21',
-          tgl_sk: '2026-11-24',
-          skema: 'Housekeeper',
-          asesor: 'Leli Nurlaeli',
-          names: [
-            'KUWATI', 'NABILAH DWI AGUSTIN', 'PAMBAYUN MUTIARA ALSATILAAR', 'ARIS SOPIATIN',
-            'JAETUN', 'NURFAZRIYAH', 'EPITASARI', 'ALIMA', 'JIHAN FAUZIAH', 'KOMSIATUN',
-            'ANA SISWANTI', 'KARTINAH', 'WATI', 'IIS KOMARIYAH', 'NIKMAHTUL AENIYAH',
-            'MELINDA', 'NENGSIH', 'NINA ROSALINA', 'SUSANTI', 'LILIS KARLINA',
-            'VINA MEIRISKA', 'MELINDA MUJITO', 'ADE NURMALASARI', 'NUNING',
-            'RULI YULIANTI', 'SURYANI', 'SHERY FATY LESTARI', 'SRI SULASTRI'
-          ]
-        },
-        {
-          tuk: 'BLKLN DISNAKERIN CILACAP',
-          tgl_uji: '2026-11-21',
-          tgl_sk: '2026-11-24',
-          skema: 'Caretaker 1',
-          asesor: 'Siti Rahmawati',
-          names: [
-            'RANI', 'SARI RIANAH', 'DESI ANGGRAINI', 'NGAISYATUR ROHMAH', 'SULISTIANI',
-            'ANGGRAENI WURINI', 'DESTY CAHYANTI', 'RARA AYU', 'MARATUS SOLIHA', 'SRI WIDURI',
-            'YULI SUSIYANI', "NUR'AINI", "LAELATUL MAR'AH", 'NUR NANDA WALIMAN', 'ROMIATI'
-          ]
-        },
-        {
-          tuk: 'BLKLN DISNAKERIN CILACAP',
-          tgl_uji: '2026-11-21',
-          tgl_sk: '2026-11-24',
-          skema: 'Babysitter 1',
-          asesor: 'Dewi Anggraini',
-          names: ['SITI MAENAH', 'LIS WIJI LESTARI', 'FITRIYANI']
-        },
-        {
-          tuk: 'BIC MAJALENGKA',
-          tgl_uji: '2026-11-26',
-          tgl_sk: '2026-11-28',
-          skema: 'Housekeeper',
-          asesor: 'Leli Nurlaeli',
-          names: ['RIKA MARLINA', 'RATNA SARI', 'YUNIARTI', 'NURHASANAH', 'FITRIA NINGSIH', 'DEWI KARTIKA']
-        },
-        {
-          tuk: 'BIC LAMPUNG',
-          tgl_uji: '2026-10-18',
-          tgl_sk: '2026-10-20',
-          skema: 'Caretaker 1',
-          asesor: 'Rina Kurniawati',
-          names: ['SITI FATIMAH', 'ENDANG SULISTYOWATI', 'TRI WAHYUNI', 'NURUL HIDAYAH', 'SRI WAHYUNI', 'MAESAROH', 'ANI SURYANI']
-        },
-        {
-          tuk: 'BIC WONOSOBO',
-          tgl_uji: '2026-12-02',
-          tgl_sk: '',
-          skema: 'Housekeeper',
-          asesor: 'Siti Rahmawati',
-          names: ['HARTATI', 'SUMIYATI', 'ROHMAWATI', 'PUJI ASTUTI', 'LESTARI']
-        }
-      ];
-
-      const list = [];
-      let counter = 1;
-      sampleBatches.forEach((b) => {
-        b.names.forEach((nama) => {
-          const numStr = String(counter).padStart(4, '0');
-          const kodeSkema = b.skema === 'Housekeeper' ? '9111' : (b.skema === 'Caretaker 1' ? '5322' : '5311');
-          list.push({
-            id: 'rec_' + counter,
-            nik: `33010254059${numStr}1`,
-            nama: nama.toUpperCase(),
-            nama_skema: b.skema,
-            nomor_blangko: counter <= 46 ? `1408${String(900 + counter)}` : '',
-            nomor_sertifikat: counter <= 46 ? `56300 ${kodeSkema} 000${numStr} 2026` : '',
-            nama_asesor: b.asesor,
-            tuk: b.tuk,
-            tgl_uji: b.tgl_uji,
-            tgl_sk: b.tgl_sk,
-            hasil: 'K'
-          });
-          counter++;
-        });
-      });
-      return list;
-    }
-
-    function refreshDuplicateAudit() {
-      duplicateRecordIds.clear();
-      gantiSkemaNikSet.clear();
-      const mapNikSkema = new Map();
-      const mapNikAll = new Map();
-      const mapBlangko = new Map();
-      const mapSertifikat = new Map();
-
-      records.forEach((r) => {
-        const nik = String(r.nik || '').trim();
-        const skemaKey = String(r.nama_skema || '').trim().toLowerCase();
-        const blg = String(r.nomor_blangko || '').trim();
-        const srt = String(r.nomor_sertifikat || '').trim();
-
-        if (nik) {
-          if (!mapNikAll.has(nik)) mapNikAll.set(nik, []);
-          mapNikAll.get(nik).push(r);
-
-          const nikSkemaComposite = `${nik}||${skemaKey}`;
-          if (mapNikSkema.has(nikSkemaComposite)) {
-            duplicateRecordIds.add(mapNikSkema.get(nikSkemaComposite));
-            duplicateRecordIds.add(r.id);
-          } else {
-            mapNikSkema.set(nikSkemaComposite, r.id);
-          }
-        }
-        if (blg) {
-          if (mapBlangko.has(blg)) {
-            duplicateRecordIds.add(mapBlangko.get(blg));
-            duplicateRecordIds.add(r.id);
-          } else {
-            mapBlangko.set(blg, r.id);
-          }
-        }
-        if (srt) {
-          if (mapSertifikat.has(srt)) {
-            duplicateRecordIds.add(mapSertifikat.get(srt));
-            duplicateRecordIds.add(r.id);
-          } else {
-            mapSertifikat.set(srt, r.id);
-          }
-        }
-      });
-
-      mapNikAll.forEach((items, nik) => {
-        const distinctSkemas = new Set(items.map((it) => String(it.nama_skema || '').trim().toLowerCase()).filter(Boolean));
-        if (distinctSkemas.size > 1) {
-          gantiSkemaNikSet.add(nik);
-        }
-      });
-
-      const sideGs = document.getElementById('sidebarGantiSkemaCount');
-      const badgeGs = document.getElementById('badgeGantiSkemaCount');
-      if (sideGs) sideGs.textContent = gantiSkemaNikSet.size;
-      if (badgeGs) badgeGs.textContent = `${gantiSkemaNikSet.size} Peserta`;
-
-      const banner = document.getElementById('duplicateAlertBanner');
-      const textEl = document.getElementById('duplicateAlertText');
-      if (banner && textEl) {
-        if (duplicateRecordIds.size > 0) {
-          banner.classList.remove('hidden');
-          textEl.textContent = `Ditemukan ${duplicateRecordIds.size} baris dengan duplikasi NIK + Skema Sama, No. Blangko, atau No. Sertifikat.`;
-        } else {
-          banner.classList.add('hidden');
-          filterDuplicateOnly = false;
-        }
-      }
-      renderGantiSkemaRecap();
-    }
-
-    function toggleDuplicateOnlyFilter() {
-      filterDuplicateOnly = !filterDuplicateOnly;
-      const btn = document.getElementById('btnFilterDuplicate');
-      if (btn) {
-        btn.textContent = filterDuplicateOnly ? 'Tampilkan Semua Data' : 'Tampilkan Hanya Data Duplikat';
-      }
-      applyFilters();
-    }
-
-    function findDuplicateConflict(field, value, excludeId = '', skemaContext = '') {
-      const cleanVal = String(value || '').trim();
-      if (!cleanVal) return null;
-      if (field === 'nik') {
-        const cleanSkema = String(skemaContext || '').trim().toLowerCase();
-        return records.find((r) =>
-          r.id !== excludeId &&
-          String(r.nik || '').trim() === cleanVal &&
-          String(r.nama_skema || '').trim().toLowerCase() === cleanSkema
-        ) || null;
-      }
-      return records.find((r) => r.id !== excludeId && String(r[field] || '').trim() === cleanVal) || null;
-    }
-
-    function findExistingNikDifferentSkema(nik, newSkema, excludeId = '') {
-      const cleanNik = String(nik || '').trim();
-      const cleanSkema = String(newSkema || '').trim().toLowerCase();
-      if (!cleanNik) return [];
-      return records.filter((r) =>
-        r.id !== excludeId &&
-        String(r.nik || '').trim() === cleanNik &&
-        String(r.nama_skema || '').trim().toLowerCase() !== cleanSkema
-      );
-    }
-
-    function renderGantiSkemaRecap() {
-      const container = document.getElementById('gantiSkemaTableContainer');
-      if (!container) return;
-
-      const byNik = new Map();
-      records.forEach((r) => {
-        const nik = String(r.nik || '').trim();
-        if (!nik) return;
-        if (!byNik.has(nik)) byNik.set(nik, []);
-        byNik.get(nik).push(r);
-      });
-
-      const multiSchemeGroups = [];
-      byNik.forEach((items, nik) => {
-        const distinctSkemas = new Set(items.map((it) => String(it.nama_skema || '').trim().toLowerCase()).filter(Boolean));
-        if (distinctSkemas.size > 1) {
-          const sortedItems = [...items].sort((a, b) => String(a.tgl_uji || '').localeCompare(String(b.tgl_uji || '')));
-          multiSchemeGroups.push({ nik, items: sortedItems });
-        }
-      });
-
-      if (multiSchemeGroups.length === 0) {
-        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Belum ada data peserta dengan NIK sama yang mengikuti skema berbeda.</div>';
-        return;
-      }
-
-      container.innerHTML = `
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-fuchsia-950 text-white text-[10px] uppercase">
-              <th class="px-3 py-2.5 w-10 text-center">No</th>
-              <th class="px-3 py-2.5">NIK &amp; Nama Peserta</th>
-              <th class="px-3 py-2.5">Riwayat Perubahan / Tambah Skema UJK</th>
-              <th class="px-3 py-2.5 text-center w-24">Total UJK</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            ${multiSchemeGroups.map((grp, idx) => {
-              const latest = grp.items[grp.items.length - 1];
-              const timelineHtml = grp.items.map((it, sIdx) => `
-                <div class="flex flex-wrap items-center gap-1.5 py-1 ${sIdx > 0 ? 'border-t border-dashed border-slate-200' : ''}">
-                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">#${sIdx + 1}</span>
-                  <span class="px-2 py-0.5 rounded bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200 font-bold text-[11px]">${escapeHtml(it.nama_skema)}</span>
-                  <span class="text-slate-600 text-[11px]">di <strong>${escapeHtml(it.tuk)}</strong> (${formatDateFullIndo(it.tgl_uji)})</span>
-                  <span class="text-slate-500 text-[11px]">&bull; Asesor: ${escapeHtml(it.nama_asesor || '-')}</span>
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${it.hasil === 'K' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${escapeHtml(it.hasil)}</span>
-                  ${it.nomor_sertifikat ? `<span class="font-mono text-[10px] text-indigo-700">[Sertifikat: ${escapeHtml(it.nomor_sertifikat)}]</span>` : ''}
-                </div>
-              `).join('');
-
-              return `
-                <tr class="hover:bg-fuchsia-50/30">
-                  <td class="px-3 py-2.5 text-center font-bold text-slate-500 align-top">${idx + 1}</td>
-                  <td class="px-3 py-2.5 align-top">
-                    <div class="font-extrabold text-slate-900">${escapeHtml(latest.nama)}</div>
-                    <div class="font-mono text-[11px] text-slate-500 mt-0.5">NIK: ${escapeHtml(grp.nik)}</div>
-                  </td>
-                  <td class="px-3 py-2.5">${timelineHtml}</td>
-                  <td class="px-3 py-2.5 text-center align-top">
-                    <span class="px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 font-extrabold text-[11px]">${grp.items.length} Skema</span>
-                  </td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-
-    function exportGantiSkemaExcel() {
-      const byNik = new Map();
-      records.forEach((r) => {
-        const nik = String(r.nik || '').trim();
-        if (!nik) return;
-        if (!byNik.has(nik)) byNik.set(nik, []);
-        byNik.get(nik).push(r);
-      });
-
-      const rows = [];
-      let no = 1;
-      byNik.forEach((items, nik) => {
-        const distinctSkemas = new Set(items.map((it) => String(it.nama_skema || '').trim().toLowerCase()).filter(Boolean));
-        if (distinctSkemas.size > 1) {
-          const sorted = [...items].sort((a, b) => String(a.tgl_uji || '').localeCompare(String(b.tgl_uji || '')));
-          sorted.forEach((it, idx) => {
-            rows.push({
-              'No Peserta': no,
-              'Urutan UJK': idx + 1,
-              'NIK': nik,
-              'Nama Asesi': it.nama,
-              'Skema UJK': it.nama_skema,
-              'TUK': it.tuk,
-              'Tanggal Uji': it.tgl_uji,
-              'Asesor': it.nama_asesor,
-              'No Blangko': it.nomor_blangko,
-              'No Sertifikat': it.nomor_sertifikat,
-              'Hasil': it.hasil
-            });
-          });
-          no++;
-        }
-      });
-
-      if (rows.length === 0) {
-        showToast('Belum ada data UJK ganti skema untuk diekspor.', 'info');
-        return;
-      }
-
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Rekap_UJK_Ganti_Skema');
-      XLSX.writeFile(wb, `Rekap_UJK_Ganti_Skema_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast('File Excel Rekap UJK Ganti Skema berhasil diunduh!', 'success');
-    }
-
-    function populateFilterOptions() {
-      const allTuks = [...new Set([
-        ...masterTuks.map((t) => t.nama.trim()),
-        ...records.map((r) => (r.tuk || '').trim()).filter(Boolean)
-      ])].sort();
-
-      const allSkemas = [...new Set([
-        'Housekeeper',
-        'Caretaker 1',
-        'Babysitter 1',
-        ...records.map((r) => (r.nama_skema || '').trim()).filter(Boolean)
-      ])].sort();
-
-      const allAsesors = [...new Set([
-        ...masterAsesors.map((a) => a.nama.trim()),
-        ...records.map((r) => (r.nama_asesor || '').trim()).filter(Boolean)
-      ])].sort();
-
-      const allMonths = [...new Set(
-        records.map((r) => String(r.tgl_uji || '').slice(0, 7)).filter((ym) => ym.length === 7)
-      )].sort().reverse();
-
-      const renderCheckboxMenu = (menuId, items, selectedSet, category) => {
-        const menu = document.getElementById(menuId);
-        if (!menu) return;
-        menu.innerHTML = items.length === 0
-          ? '<div class="text-[11px] text-slate-400 p-2">Belum ada data</div>'
-          : items.map((item) => `
-              <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer text-xs">
-                <input type="checkbox" ${selectedSet.has(item) ? 'checked' : ''} onchange="toggleMultiItem('${category}', '${encodeKeyAttr(item)}')" class="rounded text-indigo-600" />
-                <span class="truncate">${escapeHtml(item)}</span>
-              </label>
-            `).join('');
-      };
-
-      renderCheckboxMenu('menuMultiTuk', allTuks, selectedTuks, 'tuk');
-      renderCheckboxMenu('menuMultiSkema', allSkemas, selectedSkemas, 'skema');
-      renderCheckboxMenu('menuMultiAsesor', allAsesors, selectedAsesors, 'asesor');
-
-      const bulanSelect = document.getElementById('filterBulan');
-      if (bulanSelect) {
-        const prev = bulanSelect.value;
-        bulanSelect.innerHTML = '<option value="">-- Semua Bulan --</option>' +
-          allMonths.map((ym) => `<option value="${ym}">${formatMonthIndo(ym)}</option>`).join('');
-        if (allMonths.includes(prev)) bulanSelect.value = prev;
-      }
-
-      const rekapBulanSel = document.getElementById('rekapBulanSelector');
-      if (rekapBulanSel) {
-        const prevRekap = rekapBulanSel.value;
-        rekapBulanSel.innerHTML = '<option value="">Semua Bulan (Matriks Bulanan)</option>' +
-          allMonths.map((ym) => `<option value="${ym}">${formatMonthIndo(ym)}</option>`).join('');
-        if (allMonths.includes(prevRekap)) rekapBulanSel.value = prevRekap;
-      }
-
-      const populateSelectWithMaster = (selectEl, items, placeholderText) => {
-        if (!selectEl) return;
-        const currentVal = selectEl.value;
-        selectEl.innerHTML = `<option value="">${placeholderText}</option>` +
-          items.map((it) => `<option value="${escapeHtml(it)}">${escapeHtml(it)}</option>`).join('');
-        if (currentVal && items.includes(currentVal)) selectEl.value = currentVal;
-      };
-
-      populateSelectWithMaster(document.getElementById('inpTuk'), allTuks, '-- Pilih TUK Resmi --');
-      populateSelectWithMaster(document.getElementById('inpAsesor'), allAsesors, '-- Pilih Asesor Resmi --');
-      populateSelectWithMaster(document.getElementById('editAsesiTuk'), allTuks, '-- Pilih TUK Resmi --');
-      populateSelectWithMaster(document.getElementById('editAsesiAsesor'), allAsesors, '-- Pilih Asesor Resmi --');
-
-      const listSkema = document.getElementById('listSkema');
-      if (listSkema) {
-        listSkema.innerHTML = allSkemas.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('');
-      }
-    }
-
-    function toggleMultiDropdown(category) {
-      const map = { tuk: 'menuMultiTuk', skema: 'menuMultiSkema', asesor: 'menuMultiAsesor' };
-      Object.entries(map).forEach(([k, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (k === category) el.classList.toggle('hidden');
-        else el.classList.add('hidden');
-      });
-    }
-
-    function toggleMultiItem(category, encodedVal) {
-      const val = decodeKeyAttr(encodedVal);
-      const setMap = { tuk: selectedTuks, skema: selectedSkemas, asesor: selectedAsesors };
-      const targetSet = setMap[category];
-      if (!targetSet) return;
-      if (targetSet.has(val)) targetSet.delete(val);
-      else targetSet.add(val);
-      updateMultiLabels();
-      applyFilters();
-    }
-
-    function updateMultiLabels() {
-      const fmt = (set, def) => set.size === 0 ? def : (set.size === 1 ? [...set][0] : `${set.size} Dipilih`);
-      const lTuk = document.getElementById('labelMultiTuk');
-      const lSkema = document.getElementById('labelMultiSkema');
-      const lAsesor = document.getElementById('labelMultiAsesor');
-      if (lTuk) lTuk.textContent = fmt(selectedTuks, '-- Semua TUK --');
-      if (lSkema) lSkema.textContent = fmt(selectedSkemas, '-- Semua Skema --');
-      if (lAsesor) lAsesor.textContent = fmt(selectedAsesors, '-- Semua Asesor --');
-    }
-
-    function resetAllFilters() {
-      selectedTuks.clear();
-      selectedSkemas.clear();
-      selectedAsesors.clear();
-      filterDuplicateOnly = false;
-      const btnDup = document.getElementById('btnFilterDuplicate');
-      if (btnDup) btnDup.textContent = 'Tampilkan Hanya Data Duplikat';
-      ['filterBulan', 'searchNik', 'searchNama', 'searchBlangko', 'searchSertifikat'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      populateFilterOptions();
-      updateMultiLabels();
-      applyFilters();
-    }
-
-    function setViewMode(mode) {
-      viewMode = mode;
-      currentPage = 1;
-      const btnMap = { tuk: 'btnViewTuk', bulan: 'btnViewBulan', all: 'btnViewAll' };
-      Object.entries(btnMap).forEach(([m, id]) => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        btn.className = m === mode
-          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition'
-          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-      });
-      renderTable();
-    }
-
-    function changePageSize() {
-      pageSize = parseInt(document.getElementById('pageSizeSelect')?.value || '10', 10);
-      currentPage = 1;
-      renderTable();
-    }
-
-    function goToPage(p) {
-      currentPage = p;
-      renderTable();
-    }
-
-    function applyFilters() {
-      const fBulan = document.getElementById('filterBulan')?.value || '';
-      const qNik = (document.getElementById('searchNik')?.value || '').trim().toLowerCase();
-      const qNama = (document.getElementById('searchNama')?.value || '').trim().toLowerCase();
-      const qBlangko = (document.getElementById('searchBlangko')?.value || '').trim().toLowerCase();
-      const qSertifikat = (document.getElementById('searchSertifikat')?.value || '').trim().toLowerCase();
-
-      filteredRecords = records.filter((r) => {
-        if (filterDuplicateOnly && !duplicateRecordIds.has(r.id)) return false;
-        if (selectedTuks.size > 0 && !selectedTuks.has((r.tuk || '').trim())) return false;
-        if (selectedSkemas.size > 0 && !selectedSkemas.has((r.nama_skema || '').trim())) return false;
-        if (selectedAsesors.size > 0 && !selectedAsesors.has((r.nama_asesor || '').trim())) return false;
-        if (fBulan && !String(r.tgl_uji || '').startsWith(fBulan)) return false;
-        if (qNik && !String(r.nik || '').toLowerCase().includes(qNik)) return false;
-        if (qNama && !String(r.nama || '').toLowerCase().includes(qNama)) return false;
-        if (qBlangko && !String(r.nomor_blangko || '').toLowerCase().includes(qBlangko)) return false;
-        if (qSertifikat && !String(r.nomor_sertifikat || '').toLowerCase().includes(qSertifikat)) return false;
-        return true;
-      });
-
-      currentPage = 1;
-      updateKpiCards();
-      renderDashboardCharts();
-      renderAsesorMonthlyRecap();
-      renderTable();
-    }
-
-    function updateKpiCards() {
-      const uniqueSchedules = new Set(filteredRecords.map((r) => `${r.tuk}||${r.tgl_uji}`));
-      const uniqueAsesors = new Set(filteredRecords.map((r) => r.nama_asesor).filter(Boolean));
-      const total = filteredRecords.length;
-      const kompeten = filteredRecords.filter((r) => r.hasil === 'K').length;
-      const belumKompeten = filteredRecords.filter((r) => r.hasil === 'BK').length;
-      const blangkoKosong = filteredRecords.filter((r) => !String(r.nomor_blangko || '').trim()).length;
-      const persen = total > 0 ? Math.round((kompeten / total) * 100) : 0;
-
-      document.getElementById('kpiTotalJadwal').textContent = uniqueSchedules.size;
-      document.getElementById('kpiTotalAsesi').textContent = total;
-      document.getElementById('kpiAsesorAktif').textContent = `${uniqueAsesors.size} Asesor bertugas`;
-      document.getElementById('kpiKompeten').textContent = kompeten;
-      document.getElementById('kpiPersenK').textContent = `${persen}% kelulusan`;
-      document.getElementById('kpiBlangkoKosong').textContent = blangkoKosong;
-      document.getElementById('kpiBelumKompetenInfo').textContent = `${belumKompeten} Belum Kompeten (BK)`;
-    }
-
-    function selectRekapMonthFilter(ym) {
-      const sel = document.getElementById('rekapBulanSelector');
-      if (!sel) return;
-      sel.value = sel.value === ym ? '' : ym;
-      renderAsesorMonthlyRecap();
-    }
-
-    function renderAsesorMonthlyRecap() {
-      const cardsEl = document.getElementById('monthlySummaryCards');
-      const tableEl = document.getElementById('asesorMonthlyTableContainer');
-      const badgeEl = document.getElementById('badgeRekapBulanTotal');
-      const selectedMonth = document.getElementById('rekapBulanSelector')?.value || '';
-      if (!cardsEl || !tableEl) return;
-
-      const allMonths = [...new Set(
-        filteredRecords.map((r) => String(r.tgl_uji || '').slice(0, 7)).filter((ym) => ym.length === 7)
-      )].sort().reverse();
-
-      cardsEl.innerHTML = allMonths.map((ym) => {
-        const mRecs = filteredRecords.filter((r) => String(r.tgl_uji || '').startsWith(ym));
-        const mAsesors = new Set(mRecs.map((r) => r.nama_asesor).filter(Boolean));
-        const active = selectedMonth === ym;
-        return `
-          <button type="button" onclick="selectRekapMonthFilter('${ym}')" class="text-left p-3 rounded-xl border transition ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50/80 hover:bg-indigo-50/60 border-slate-200 text-slate-800'}">
-            <div class="text-[11px] font-bold ${active ? 'text-indigo-100' : 'text-slate-500'}">${formatMonthIndo(ym)}</div>
-            <div class="text-lg font-extrabold mt-0.5">${mRecs.length} <span class="text-xs font-semibold">asesi</span></div>
-            <div class="text-[10px] mt-0.5 ${active ? 'text-indigo-200' : 'text-slate-400'}">${mAsesors.size} Asesor &bull; ${mRecs.filter((r) => r.hasil === 'K').length} K</div>
-          </button>
-        `;
-      }).join('');
-
-      const activeMonths = selectedMonth ? [selectedMonth] : [...allMonths].reverse();
-      const asesorNames = [...new Set(filteredRecords.map((r) => (r.nama_asesor || '').trim()).filter(Boolean))].sort();
-      if (badgeEl) badgeEl.textContent = `${asesorNames.length} Asesor`;
-
-      if (asesorNames.length === 0 || activeMonths.length === 0) {
-        tableEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Belum ada data rekap asesor pada periode ini.</div>';
-        return;
-      }
-
-      tableEl.innerHTML = `
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-800 text-white text-[11px]">
-              <th class="px-3 py-2.5 w-10 text-center">No</th>
-              <th class="px-3 py-2.5">Nama Asesor Kompetensi</th>
-              ${activeMonths.map((ym) => `<th class="px-3 py-2.5 text-center">${formatMonthIndo(ym)}</th>`).join('')}
-              <th class="px-3 py-2.5 text-center bg-indigo-900">Total Asesi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            ${asesorNames.map((asr, idx) => {
-              let rowTotal = 0;
-              const cells = activeMonths.map((ym) => {
-                const cnt = filteredRecords.filter((r) => (r.nama_asesor || '').trim() === asr && String(r.tgl_uji || '').startsWith(ym)).length;
-                rowTotal += cnt;
-                return `<td class="px-3 py-2 text-center font-semibold ${cnt > 0 ? 'text-slate-900' : 'text-slate-300'}">${cnt}</td>`;
-              }).join('');
-              return `
-                <tr class="hover:bg-slate-50">
-                  <td class="px-3 py-2 text-center font-bold text-slate-500">${idx + 1}</td>
-                  <td class="px-3 py-2 font-bold text-slate-900">${escapeHtml(asr)}</td>
-                  ${cells}
-                  <td class="px-3 py-2 text-center font-extrabold text-indigo-700 bg-indigo-50/60">${rowTotal}</td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-
-    function exportAsesorMonthlyExcel() {
-      const allMonths = [...new Set(filteredRecords.map((r) => String(r.tgl_uji || '').slice(0, 7)).filter((ym) => ym.length === 7))].sort();
-      const asesorNames = [...new Set(filteredRecords.map((r) => (r.nama_asesor || '').trim()).filter(Boolean))].sort();
-      const rows = asesorNames.map((asr, idx) => {
-        const obj = { 'No': idx + 1, 'Nama Asesor': asr };
-        let tot = 0;
-        allMonths.forEach((ym) => {
-          const c = filteredRecords.filter((r) => (r.nama_asesor || '').trim() === asr && String(r.tgl_uji || '').startsWith(ym)).length;
-          obj[formatMonthIndo(ym)] = c;
-          tot += c;
-        });
-        obj['Total Asesi'] = tot;
-        return obj;
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Asesor_Bulanan');
-      XLSX.writeFile(wb, `Rekap_Asesor_Bulanan_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast('Rekap Bulanan Asesor (Excel) berhasil diunduh!', 'success');
-    }
-
-    function exportAsesorMonthlyPdf() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      const allMonths = [...new Set(filteredRecords.map((r) => String(r.tgl_uji || '').slice(0, 7)).filter((ym) => ym.length === 7))].sort();
-      const asesorNames = [...new Set(filteredRecords.map((r) => (r.nama_asesor || '').trim()).filter(Boolean))].sort();
-
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text('REKAPITULASI JUMLAH ASESI DIUJI PER BULAN OLEH ASESOR', 14, 16);
-
-      doc.autoTable({
-        startY: 22,
-        head: [['No', 'Nama Asesor', ...allMonths.map((ym) => formatMonthIndo(ym)), 'Total']],
-        body: asesorNames.map((asr, idx) => {
-          let tot = 0;
-          const vals = allMonths.map((ym) => {
-            const c = filteredRecords.filter((r) => (r.nama_asesor || '').trim() === asr && String(r.tgl_uji || '').startsWith(ym)).length;
-            tot += c;
-            return c;
-          });
-          return [idx + 1, asr, ...vals, tot];
-        }),
-        styles: { fontSize: 9, cellPadding: 2 }
-      });
-      doc.save(`Rekap_Asesor_Bulanan_${new Date().toISOString().slice(0, 10)}.pdf`);
-      showToast('Rekap Bulanan Asesor (PDF) berhasil diunduh!', 'success');
-    }
-
-    function toggleGroupExpand(encodedKey) {
-      const key = decodeKeyAttr(encodedKey);
-      if (expandedGroupKeys.has(key)) expandedGroupKeys.delete(key);
-      else expandedGroupKeys.add(key);
-      renderTable();
-    }
-
-    function toggleMonthExpand(ym) {
-      if (expandedMonthKeys.has(ym)) expandedMonthKeys.delete(ym);
-      else expandedMonthKeys.add(ym);
-      renderTable();
-    }
-
-    function updateInlineField(id, field, value) {
-      const idx = records.findIndex((r) => r.id === id);
-      if (idx === -1) return;
-      const cleanVal = String(value || '').trim();
-
-      if (cleanVal && (field === 'nik' || field === 'nomor_blangko' || field === 'nomor_sertifikat')) {
-        const conflict = findDuplicateConflict(field, cleanVal, id);
-        if (conflict) {
-          showToast(`Duplikasi terdeteksi! Nomor "${cleanVal}" sudah dipakai oleh ${conflict.nama} (${conflict.tuk}).`, 'error');
-          renderTable();
-          return;
-        }
-      }
-
-      records[idx][field] = cleanVal;
-      if (field === 'nomor_sertifikat') {
-        const autoSkema = detectSkemaFromSertifikat(cleanVal);
-        if (autoSkema && records[idx].nama_skema !== autoSkema) {
-          records[idx].nama_skema = autoSkema;
-          showToast(`Skema otomatis terdeteksi sebagai "${autoSkema}" dari kode nomor sertifikat.`, 'success');
-        }
-      }
-
-      saveRecords();
-      applyFilters();
-    }
-
-    function openEditAsesiModal(id) {
-      const rec = records.find((r) => r.id === id);
-      if (!rec) return;
-      populateFilterOptions();
-      document.getElementById('editAsesiId').value = rec.id;
-      document.getElementById('editAsesiNik').value = rec.nik || '';
-      document.getElementById('editAsesiNama').value = rec.nama || '';
-      document.getElementById('editAsesiTuk').value = rec.tuk || '';
-      document.getElementById('editAsesiSkema').value = rec.nama_skema || '';
-      document.getElementById('editAsesiAsesor').value = rec.nama_asesor || '';
-      document.getElementById('editAsesiTglUji').value = rec.tgl_uji || '';
-      document.getElementById('editAsesiBlangko').value = rec.nomor_blangko || '';
-      document.getElementById('editAsesiSertifikat').value = rec.nomor_sertifikat || '';
-      document.getElementById('editAsesiTglSk').value = rec.tgl_sk || '';
-      document.getElementById('editAsesiHasil').value = rec.hasil || 'K';
-      document.getElementById('editAsesiModal').classList.remove('hidden');
-    }
-
-    function closeEditAsesiModal() {
-      document.getElementById('editAsesiModal').classList.add('hidden');
-    }
-
-    function handleSaveEditAsesi(e) {
-      e.preventDefault();
-      const id = document.getElementById('editAsesiId').value;
-      const idx = records.findIndex((r) => r.id === id);
-      if (idx === -1) return;
-
-      const nik = document.getElementById('editAsesiNik').value.trim();
-      const nama = document.getElementById('editAsesiNama').value.trim().toUpperCase();
-      const tuk = document.getElementById('editAsesiTuk').value.trim();
-      const rawSkema = document.getElementById('editAsesiSkema').value.trim();
-      const nama_asesor = document.getElementById('editAsesiAsesor').value.trim();
-      const tgl_uji = document.getElementById('editAsesiTglUji').value;
-      const nomor_blangko = document.getElementById('editAsesiBlangko').value.trim();
-      const nomor_sertifikat = document.getElementById('editAsesiSertifikat').value.trim();
-      const tgl_sk = document.getElementById('editAsesiTglSk').value;
-      const hasil = document.getElementById('editAsesiHasil').value;
-
-      const dupNik = findDuplicateConflict('nik', nik, id);
-      if (dupNik) {
-        showToast(`NIK "${nik}" sudah terdaftar atas nama ${dupNik.nama}!`, 'error');
-        return;
-      }
-      const dupBlg = findDuplicateConflict('nomor_blangko', nomor_blangko, id);
-      if (dupBlg) {
-        showToast(`No. Blangko "${nomor_blangko}" sudah dipakai oleh ${dupBlg.nama}!`, 'error');
-        return;
-      }
-      const dupSrt = findDuplicateConflict('nomor_sertifikat', nomor_sertifikat, id);
-      if (dupSrt) {
-        showToast(`No. Sertifikat "${nomor_sertifikat}" sudah dipakai oleh ${dupSrt.nama}!`, 'error');
-        return;
-      }
-
-      const detectedSkema = detectSkemaFromSertifikat(nomor_sertifikat);
-      records[idx] = {
-        ...records[idx],
-        nik,
-        nama,
-        tuk,
-        nama_skema: detectedSkema || rawSkema,
-        nama_asesor,
-        tgl_uji,
-        nomor_blangko,
-        nomor_sertifikat,
-        tgl_sk,
-        hasil
-      };
-
-      saveRecords();
-      populateFilterOptions();
-      applyFilters();
-      renderMasterDataTables();
-      closeEditAsesiModal();
-      showToast(`Identitas & data sertifikasi "${nama}" berhasil diperbarui.`, 'success');
-    }
-
-    function deleteAsesiRecord(id) {
-      const idx = records.findIndex((r) => r.id === id);
-      if (idx === -1) return;
-      const deletedName = records[idx].nama;
-      records.splice(idx, 1);
-      saveRecords();
-      populateFilterOptions();
-      applyFilters();
-      renderMasterDataTables();
-      showToast(`Data peserta "${deletedName}" dihapus.`, 'info');
-    }
-
-    function renderAsesiSubTable(list) {
-      return `
-        <div class="overflow-x-auto bg-slate-50/70 p-3 border-t border-slate-200">
-          <table class="w-full text-left border-collapse text-xs bg-white rounded-xl overflow-hidden border border-slate-200">
-            <thead>
-              <tr class="bg-slate-800 text-white text-[10px] uppercase">
-                <th class="px-2.5 py-2 text-center w-9">No</th>
-                <th class="px-2.5 py-2">NIK</th>
-                <th class="px-2.5 py-2">Nama Lengkap Asesi</th>
-                <th class="px-2.5 py-2">Skema</th>
-                <th class="px-2.5 py-2">Asesor</th>
-                <th class="px-2.5 py-2">No. Blangko</th>
-                <th class="px-2.5 py-2">No. Sertifikat</th>
-                <th class="px-2.5 py-2 text-center">Hasil</th>
-                <th class="px-2.5 py-2 text-center w-20">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              ${list.map((r, i) => {
-                const isDup = duplicateRecordIds.has(r.id);
-                return `
-                  <tr class="${isDup ? 'bg-rose-50/80' : 'hover:bg-slate-50'}">
-                    <td class="px-2.5 py-1.5 text-center font-bold text-slate-500">${i + 1}</td>
-                    <td class="px-2.5 py-1.5 font-mono text-[11px]">${escapeHtml(r.nik)}</td>
-                    <td class="px-2.5 py-1.5 font-bold text-slate-900">${escapeHtml(r.nama)}</td>
-                    <td class="px-2.5 py-1.5"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[11px]">${escapeHtml(r.nama_skema)}</span></td>
-                    <td class="px-2.5 py-1.5 text-slate-700">${escapeHtml(r.nama_asesor)}</td>
-                    <td class="px-2.5 py-1.5">
-                      <input type="text" value="${escapeHtml(r.nomor_blangko || '')}" onchange="updateInlineField('${r.id}', 'nomor_blangko', this.value)" placeholder="Isi blangko..." class="w-28 px-2 py-1 rounded border border-slate-200 font-mono text-[11px]" />
-                    </td>
-                    <td class="px-2.5 py-1.5">
-                      <input type="text" value="${escapeHtml(r.nomor_sertifikat || '')}" onchange="updateInlineField('${r.id}', 'nomor_sertifikat', this.value)" placeholder="9111 / 5322 / 5311..." class="w-40 px-2 py-1 rounded border border-slate-200 font-mono text-[11px]" />
-                    </td>
-                    <td class="px-2.5 py-1.5 text-center">
-                      <select onchange="updateInlineField('${r.id}', 'hasil', this.value)" class="px-2 py-1 rounded border text-[11px] font-bold ${r.hasil === 'K' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">
-                        <option value="K" ${r.hasil === 'K' ? 'selected' : ''}>K</option>
-                        <option value="BK" ${r.hasil === 'BK' ? 'selected' : ''}>BK</option>
-                      </select>
-                    </td>
-                    <td class="px-2.5 py-1.5 text-center">
-                      <div class="inline-flex items-center gap-1">
-                        <button type="button" onclick="openEditAsesiModal('${r.id}')" class="p-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700" title="Edit Identitas">
-                          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="deleteAsesiRecord('${r.id}')" class="p-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus">
-                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function renderTable() {
-      const container = document.getElementById('mainTableContainer');
-      const badgeEl = document.getElementById('badgeTableCount');
-      const summaryEl = document.getElementById('tableSummaryInfo');
-      if (!container) return;
-
-      if (viewMode === 'tuk') {
-        const groupMap = new Map();
-        filteredRecords.forEach((r) => {
-          const key = `${r.tuk}||${r.tgl_uji}`;
-          if (!groupMap.has(key)) groupMap.set(key, []);
-          groupMap.get(key).push(r);
-        });
-
-        const groups = Array.from(groupMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-        const totalGroups = groups.length;
-        const totalPages = Math.max(1, Math.ceil(totalGroups / pageSize));
-        if (currentPage > totalPages) currentPage = totalPages;
-        const startIdx = (currentPage - 1) * pageSize;
-        const pagedGroups = groups.slice(startIdx, startIdx + pageSize);
-
-        if (badgeEl) badgeEl.textContent = `${totalGroups} Jadwal TUK`;
-        if (summaryEl) summaryEl.textContent = `Menampilkan ${pagedGroups.length} dari ${totalGroups} jadwal TUK (${filteredRecords.length} asesi)`;
-
-        if (pagedGroups.length === 0) {
-          container.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Tidak ada jadwal TUK yang sesuai dengan filter saat ini.</div>';
-          renderPagination(0, 0);
-          return;
-        }
-
-        container.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-red-700 text-white text-[11px] uppercase">
-                <th class="px-3 py-2.5 w-12 text-center">No</th>
-                <th class="px-3 py-2.5">Detail Jadwal TUK &amp; Sertifikasi</th>
-                <th class="px-3 py-2.5 text-center w-56">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              ${pagedGroups.map(([gKey, items], idx) => {
-                const [tukName, tglUji] = gKey.split('||');
-                const skemas = [...new Set(items.map((r) => r.nama_skema))];
-                const asesors = [...new Set(items.map((r) => r.nama_asesor).filter(Boolean))];
-                const kCount = items.filter((r) => r.hasil === 'K').length;
-                const sertCount = items.filter((r) => String(r.nomor_sertifikat || '').trim()).length;
-                const isExpanded = expandedGroupKeys.has(gKey);
-                const encKey = encodeKeyAttr(gKey);
-
-                return `
-                  <tr class="hover:bg-slate-50/90 transition">
-                    <td class="px-3 py-3 text-center font-extrabold text-slate-600 align-top">${startIdx + idx + 1}</td>
-                    <td class="px-3 py-3 space-y-1">
-                      <div class="font-extrabold text-slate-900 text-sm cursor-pointer hover:text-indigo-700" onclick="toggleGroupExpand('${encKey}')">
-                        ${escapeHtml(tukName)}
-                      </div>
-                      <div class="text-[11px] text-slate-600 space-y-0.5">
-                        <div><strong>Skema:</strong> ${escapeHtml(skemas.join(', '))}</div>
-                        <div><strong>Tanggal Asesmen:</strong> ${formatDateFullIndo(tglUji)} &bull; <strong>Asesor (${asesors.length}):</strong> ${escapeHtml(asesors.join(', ') || '-')}</div>
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                          <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">Total Asesi: ${items.length}</span>
-                          <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Kompeten: ${kCount}</span>
-                          <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">Terisi Sertifikat: ${sertCount}/${items.length}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="px-3 py-3 text-center align-middle">
-                      <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5">
-                        <button type="button" onclick="openSkModal('${gKey.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-2xs transition">
-                          <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
-                          <span>SK Pleno</span>
-                        </button>
-                        <button type="button" onclick="toggleGroupExpand('${encKey}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-2xs transition">
-                          <i data-lucide="${isExpanded ? 'chevron-up' : 'users'}" class="w-3.5 h-3.5"></i>
-                          <span>${isExpanded ? 'Tutup' : 'Lihat Asesi'}</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  ${isExpanded ? `<tr><td colspan="3" class="p-0">${renderAsesiSubTable(items)}</td></tr>` : ''}
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        `;
-        renderPagination(totalGroups, totalPages);
-      } else if (viewMode === 'bulan') {
-        const monthMap = new Map();
-        filteredRecords.forEach((r) => {
-          const ym = String(r.tgl_uji || '').slice(0, 7) || 'Tanpa Tanggal';
-          if (!monthMap.has(ym)) monthMap.set(ym, []);
-          monthMap.get(ym).push(r);
-        });
-        const months = Array.from(monthMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-        if (badgeEl) badgeEl.textContent = `${months.length} Bulan`;
-        if (summaryEl) summaryEl.textContent = `Menampilkan rekap ${months.length} periode bulan (${filteredRecords.length} asesi)`;
-
-        container.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-800 text-white text-[11px] uppercase">
-                <th class="px-3 py-2.5 w-12 text-center">No</th>
-                <th class="px-3 py-2.5">Periode Bulan</th>
-                <th class="px-3 py-2.5 text-center">Jadwal TUK</th>
-                <th class="px-3 py-2.5 text-center">Total Asesi</th>
-                <th class="px-3 py-2.5 text-center">Kompeten (K)</th>
-                <th class="px-3 py-2.5 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              ${months.map(([ym, items], idx) => {
-                const isExp = expandedMonthKeys.has(ym);
-                const tukCount = new Set(items.map((r) => r.tuk)).size;
-                const kCount = items.filter((r) => r.hasil === 'K').length;
-                return `
-                  <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2.5 text-center font-bold">${idx + 1}</td>
-                    <td class="px-3 py-2.5 font-extrabold text-slate-900">${formatMonthIndo(ym)}</td>
-                    <td class="px-3 py-2.5 text-center">${tukCount} TUK</td>
-                    <td class="px-3 py-2.5 text-center font-bold text-indigo-700">${items.length}</td>
-                    <td class="px-3 py-2.5 text-center font-bold text-emerald-700">${kCount}</td>
-                    <td class="px-3 py-2.5 text-center">
-                      <button type="button" onclick="toggleMonthExpand('${ym}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px]">
-                        ${isExp ? 'Sembunyikan' : 'Lihat Peserta'}
-                      </button>
-                    </td>
-                  </tr>
-                  ${isExp ? `<tr><td colspan="6" class="p-0">${renderAsesiSubTable(items)}</td></tr>` : ''}
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        `;
-        renderPagination(months.length, 1);
-      } else {
-        const totalItems = filteredRecords.length;
-        const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-        if (currentPage > totalPages) currentPage = totalPages;
-        const startIdx = (currentPage - 1) * pageSize;
-        const pagedItems = filteredRecords.slice(startIdx, startIdx + pageSize);
-
-        if (badgeEl) badgeEl.textContent = `${totalItems} Asesi`;
-        if (summaryEl) summaryEl.textContent = `Menampilkan ${pagedItems.length} dari ${totalItems} peserta asesi`;
-
-        if (pagedItems.length === 0) {
-          container.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Tidak ada data asesi yang sesuai filter.</div>';
-          renderPagination(0, 0);
-          return;
-        }
-
-        container.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-900 text-white text-[10px] uppercase">
-                <th class="px-2.5 py-2.5 text-center w-10">No</th>
-                <th class="px-2.5 py-2.5">NIK</th>
-                <th class="px-2.5 py-2.5">Nama Lengkap Asesi</th>
-                <th class="px-2.5 py-2.5">Skema</th>
-                <th class="px-2.5 py-2.5">TUK &amp; Tgl Uji</th>
-                <th class="px-2.5 py-2.5">Asesor</th>
-                <th class="px-2.5 py-2.5">No. Blangko</th>
-                <th class="px-2.5 py-2.5">No. Sertifikat</th>
-                <th class="px-2.5 py-2.5">Tgl SK</th>
-                <th class="px-2.5 py-2.5 text-center">Hasil</th>
-                <th class="px-2.5 py-2.5 text-center w-20">Aksi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              ${pagedItems.map((r, i) => {
-                const isDup = duplicateRecordIds.has(r.id);
-                return `
-                  <tr class="${isDup ? 'bg-rose-50/80' : 'hover:bg-slate-50'}">
-                    <td class="px-2.5 py-2 text-center font-bold text-slate-500">${startIdx + i + 1}</td>
-                    <td class="px-2.5 py-2 font-mono text-[11px]">${escapeHtml(r.nik)}</td>
-                    <td class="px-2.5 py-2 font-bold text-slate-900">${escapeHtml(r.nama)}</td>
-                    <td class="px-2.5 py-2"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[11px]">${escapeHtml(r.nama_skema)}</span></td>
-                    <td class="px-2.5 py-2">
-                      <div class="font-bold text-slate-800">${escapeHtml(r.tuk)}</div>
-                      <div class="text-[10px] text-slate-500">${formatDateFullIndo(r.tgl_uji)}</div>
-                    </td>
-                    <td class="px-2.5 py-2 text-slate-700">${escapeHtml(r.nama_asesor)}</td>
-                    <td class="px-2.5 py-2">
-                      <input type="text" value="${escapeHtml(r.nomor_blangko || '')}" onchange="updateInlineField('${r.id}', 'nomor_blangko', this.value)" placeholder="Blangko..." class="w-28 px-2 py-1 rounded border border-slate-200 font-mono text-[11px]" />
-                    </td>
-                    <td class="px-2.5 py-2">
-                      <input type="text" value="${escapeHtml(r.nomor_sertifikat || '')}" onchange="updateInlineField('${r.id}', 'nomor_sertifikat', this.value)" placeholder="Sertifikat..." class="w-40 px-2 py-1 rounded border border-slate-200 font-mono text-[11px]" />
-                    </td>
-                    <td class="px-2.5 py-2 text-[11px] text-slate-600">${escapeHtml(r.tgl_sk || '-')}</td>
-                    <td class="px-2.5 py-2 text-center">
-                      <select onchange="updateInlineField('${r.id}', 'hasil', this.value)" class="px-2 py-1 rounded border text-[11px] font-bold ${r.hasil === 'K' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">
-                        <option value="K" ${r.hasil === 'K' ? 'selected' : ''}>K</option>
-                        <option value="BK" ${r.hasil === 'BK' ? 'selected' : ''}>BK</option>
-                      </select>
-                    </td>
-                    <td class="px-2.5 py-2 text-center">
-                      <div class="inline-flex items-center gap-1">
-                        <button type="button" onclick="openEditAsesiModal('${r.id}')" class="p-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700" title="Edit Identitas">
-                          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="deleteAsesiRecord('${r.id}')" class="p-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus">
-                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        `;
-        renderPagination(totalItems, totalPages);
-      }
-
-      lucide.createIcons();
-    }
-
-    function renderPagination(totalItems, totalPages) {
-      const bar = document.getElementById('paginationBar');
-      if (totalPages <= 1) {
-        bar.innerHTML = '';
-        return;
-      }
-      let buttons = '';
-      for (let p = 1; p <= totalPages; p++) {
-        const active = p === currentPage ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-100 text-slate-700 hover:bg-slate-200';
-        buttons += `<button onclick="goToPage(${p})" class="px-2.5 py-1 rounded-lg ${active}">${p}</button>`;
-      }
-      bar.innerHTML = `<div class="text-slate-500">Halaman ${currentPage} dari ${totalPages}</div><div class="flex flex-wrap gap-1">${buttons}</div>`;
-    }
-
-    function fillDemoBatchSample() {
-      document.getElementById('inpTglUji').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('inpTuk').value = 'BIC WONOSOBO';
-      document.getElementById('inpAsesor').value = 'Leli Nurlaeli';
-      document.getElementById('inpSkema').value = 'Housekeeper';
-      document.getElementById('inpBatchAsesi').value = '3307015504990011\tMUTMAINAH\n3307015504990012\tSRI RAHAYU';
-      showToast('Contoh isian jadwal & peserta dimuat ke formulir.', 'info');
-    }
-
-    function handleSaveBatchAsesi(e) {
-      e.preventDefault();
-      const tuk = document.getElementById('inpTuk').value.trim();
-      const tgl_uji = document.getElementById('inpTglUji').value;
-      const nama_skema = document.getElementById('inpSkema').value.trim();
-      const nama_asesor = document.getElementById('inpAsesor').value.trim();
-      const lines = document.getElementById('inpBatchAsesi').value.split('\n').map((l) => l.trim()).filter(Boolean);
-
-      let added = 0;
-      let skippedDup = 0;
-      let gantiSkemaCount = 0;
-      lines.forEach((line, idx) => {
-        const parts = line.split(/\t|,|;/).map((s) => s.trim()).filter(Boolean);
-        let nik = '';
-        let nama = '';
-        if (parts.length >= 2 && /^\d{8,20}$/.test(parts[0])) {
-          nik = parts[0];
-          nama = parts.slice(1).join(' ');
-        } else {
-          nik = `330100000000${String(records.length + idx + 1).padStart(4, '0')}`;
-          nama = parts.join(' ');
-        }
-        if (nama) {
-          if (findDuplicateConflict('nik', nik, '', nama_skema)) {
-            skippedDup++;
-            return;
-          }
-          if (findExistingNikDifferentSkema(nik, nama_skema).length > 0) {
-            gantiSkemaCount++;
-          }
-          records.unshift({
-            id: 'rec_' + Date.now() + '_' + idx,
-            nik,
-            nama: nama.toUpperCase(),
-            nama_skema,
-            nomor_blangko: '',
-            nomor_sertifikat: '',
-            nama_asesor,
-            tuk,
-            tgl_uji,
-            tgl_sk: '',
-            hasil: 'K'
-          });
-          added++;
-        }
-      });
-
-      saveRecords();
-      populateFilterOptions();
-      applyFilters();
-      document.getElementById('inpBatchAsesi').value = '';
-      if (skippedDup > 0 && gantiSkemaCount > 0) {
-        showToast(`${added} masuk (${gantiSkemaCount} masuk Rekap Ganti Skema), ${skippedDup} ditolak karena NIK & Skema sama.`, 'info');
-      } else if (skippedDup > 0) {
-        showToast(`${added} peserta ditambahkan, ${skippedDup} ditolak otomatis karena NIK & Skema sama sudah terdaftar.`, 'info');
-      } else if (gantiSkemaCount > 0) {
-        showToast(`${added} peserta ditambahkan (${gantiSkemaCount} peserta NIK sama beda skema otomatis masuk Rekap Ganti Skema)!`, 'success');
-      } else {
-        showToast(`${added} peserta berhasil ditambahkan ke ${tuk}!`, 'success');
-      }
-    }
-
-    function handleImportExcel(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const wb = XLSX.read(ev.target.result, { type: 'binary' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-          let count = 0;
-          let skippedDup = 0;
-          let gantiSkemaCount = 0;
-          rows.forEach((row, idx) => {
-            const nama = String(row['NAMA'] || row['Nama'] || row['NAMA ASESI'] || '').trim();
-            if (!nama) return;
-            const nik = String(row['NIK'] || '').trim();
-            const noBlangko = String(row['NOMOR BLANGKO'] || row['No Blangko'] || '').trim();
-            const noSertifikat = String(row['NOMOR SERTIFIKAT'] || row['No Sertifikat'] || '').trim();
-
-            const detectedSkema = detectSkemaFromSertifikat(noSertifikat);
-            const rawSkema = String(row['NAMA SKEMA'] || row['Skema'] || '').trim();
-            const finalSkema = detectedSkema || rawSkema || 'Housekeeper';
-
-            if ((nik && findDuplicateConflict('nik', nik, '', finalSkema)) ||
-                (noBlangko && findDuplicateConflict('nomor_blangko', noBlangko)) ||
-                (noSertifikat && findDuplicateConflict('nomor_sertifikat', noSertifikat))) {
-              skippedDup++;
-              return;
-            }
-
-            if (nik && findExistingNikDifferentSkema(nik, finalSkema).length > 0) {
-              gantiSkemaCount++;
-            }
-
-            records.push({
-              id: 'imp_' + Date.now() + '_' + idx,
-              nik,
-              nama: nama.toUpperCase(),
-              nama_skema: finalSkema,
-              nomor_blangko: noBlangko,
-              nomor_sertifikat: noSertifikat,
-              nama_asesor: String(row['NAMA ASESOR'] || row['Asesor'] || '').trim(),
-              tuk: String(row['TUK'] || '').trim(),
-              tgl_uji: String(row['Tgl Uji'] || row['TANGGAL UJI'] || '2026-11-26').trim(),
-              tgl_sk: String(row['Tgl SK Hasil Uji'] || '').trim(),
-              hasil: String(row['K/BK'] || 'K').trim().toUpperCase() === 'BK' ? 'BK' : 'K'
-            });
-            count++;
-          });
-          saveRecords();
-          populateFilterOptions();
-          applyFilters();
-          if (skippedDup > 0 || gantiSkemaCount > 0) {
-            showToast(`Impor selesai: ${count} masuk (${gantiSkemaCount} Rekap Ganti Skema), ${skippedDup} ditolak (NIK + Skema sama / nomor ganda).`, 'info');
-          } else {
-            showToast(`Berhasil mengimpor ${count} baris data dari Excel!`, 'success');
-          }
-        } catch (err) {
-          showToast('Gagal membaca file Excel. Pastikan format kolom sesuai.', 'error');
-        }
-        event.target.value = '';
-      };
-      reader.readAsBinaryString(file);
-    }
-
-    function downloadExcelTemplate() {
-      const sampleRows = [
-        {
-          'NO': 1,
-          'NIK': '3301025504990001',
-          'NAMA': 'CONTOH ASESI SATU',
-          'NAMA SKEMA': 'Housekeeper',
-          'NOMOR BLANGKO': '1408991',
-          'NOMOR SERTIFIKAT': '56300 9111 000091 2026',
-          'NAMA ASESOR': 'Leli Nurlaeli',
-          'TUK': 'BLKLN DISNAKERIN CILACAP',
-          'Tgl Uji': '2026-12-10',
-          'Tgl SK Hasil Uji': '2026-12-12',
-          'K/BK': 'K'
-        },
-        {
-          'NO': 2,
-          'NIK': '3301025504990002',
-          'NAMA': 'CONTOH ASESI DUA',
-          'NAMA SKEMA': 'Caretaker 1',
-          'NOMOR BLANGKO': '1408992',
-          'NOMOR SERTIFIKAT': '56300 5322 000092 2026',
-          'NAMA ASESOR': 'Siti Rahmawati',
-          'TUK': 'BIC MAJALENGKA',
-          'Tgl Uji': '2026-12-10',
-          'Tgl SK Hasil Uji': '2026-12-12',
-          'K/BK': 'K'
-        },
-        {
-          'NO': 3,
-          'NIK': '3301025504990003',
-          'NAMA': 'CONTOH ASESI TIGA',
-          'NAMA SKEMA': 'Babysitter 1',
-          'NOMOR BLANGKO': '',
-          'NOMOR SERTIFIKAT': '56300 5311 000093 2026',
-          'NAMA ASESOR': 'Dewi Anggraini',
-          'TUK': 'BIC WONOSOBO',
-          'Tgl Uji': '2026-12-10',
-          'Tgl SK Hasil Uji': '',
-          'K/BK': 'K'
-        }
-      ];
-
-      const guideRows = [
-        { 'Nama Kolom': 'NO', 'Wajib/Opsional': 'Opsional', 'Format & Keterangan': 'Nomor urut baris (1, 2, 3, dst.)' },
-        { 'Nama Kolom': 'NIK', 'Wajib/Opsional': 'Wajib', 'Format & Keterangan': '16 digit NIK KTP Asesi (sistem otomatis menolak jika NIK ganda)' },
-        { 'Nama Kolom': 'NAMA', 'Wajib/Opsional': 'Wajib', 'Format & Keterangan': 'Nama lengkap peserta uji kompetensi (otomatis diubah ke HURUF KAPITAL)' },
-        { 'Nama Kolom': 'NAMA SKEMA', 'Wajib/Opsional': 'Wajib', 'Format & Keterangan': 'Housekeeper / Caretaker 1 / Babysitter 1 (otomatis terdeteksi jika No. Sertifikat berisi 9111 / 5322 / 5311)' },
-        { 'Nama Kolom': 'NOMOR BLANGKO', 'Wajib/Opsional': 'Opsional', 'Format & Keterangan': 'Nomor seri blangko sertifikat BNSP (boleh dikosongkan jika belum terbit, tidak boleh ganda)' },
-        { 'Nama Kolom': 'NOMOR SERTIFIKAT', 'Wajib/Opsional': 'Opsional', 'Format & Keterangan': 'Contoh: 56300 9111 000091 2026 (kode 9111=Housekeeper, 5322=Caretaker 1, 5311=Babysitter 1)' },
-        { 'Nama Kolom': 'NAMA ASESOR', 'Wajib/Opsional': 'Wajib', 'Format & Keterangan': 'Nama asesor penguji sesuai Master Data Asesor (Contoh: Leli Nurlaeli)' },
-        { 'Nama Kolom': 'TUK', 'Wajib/Opsional': 'Wajib', 'Format & Keterangan': 'Nama TUK resmi sesuai Master Data TUK (Contoh: BLKLN DISNAKERIN CILACAP)' },
-        { 'Nama Kolom': 'Tgl Uji', 'Wajib/Opsional': 'Wajib', 'Format & Keterangan': 'Format tanggal YYYY-MM-DD (Contoh: 2026-12-10)' },
-        { 'Nama Kolom': 'Tgl SK Hasil Uji', 'Wajib/Opsional': 'Opsional', 'Format & Keterangan': 'Format tanggal YYYY-MM-DD (boleh kosong, otomatis terisi saat cetak SK Pleno)' },
-        { 'Nama Kolom': 'K/BK', 'Wajib/Opsional': 'Wajib', 'Format & Keterangan': 'Isi huruf K (Kompeten) atau BK (Belum Kompeten)' }
-      ];
-
-      const wsTemplate = XLSX.utils.json_to_sheet(sampleRows);
-      wsTemplate['!cols'] = [
-        { wch: 5 }, { wch: 20 }, { wch: 26 }, { wch: 16 }, { wch: 16 },
-        { wch: 26 }, { wch: 20 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 8 }
-      ];
-
-      const wsGuide = XLSX.utils.json_to_sheet(guideRows);
-      wsGuide['!cols'] = [{ wch: 20 }, { wch: 16 }, { wch: 78 }];
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, wsTemplate, 'Template_Import_Asesi');
-      XLSX.utils.book_append_sheet(wb, wsGuide, 'Petunjuk_Pengisian');
-      XLSX.writeFile(wb, 'Template_Import_Data_UJK_LSP_PDRKI.xlsx');
-      showToast('File Template_Import_Data_UJK_LSP_PDRKI.xlsx berhasil diunduh!', 'success');
-    }
-
-    function exportFilteredExcel() {
-      const exportRows = filteredRecords.map((r, idx) => ({
-        'NO': idx + 1,
-        'NIK': r.nik,
-        'NAMA': r.nama,
-        'NAMA SKEMA': r.nama_skema,
-        'NOMOR BLANGKO': r.nomor_blangko,
-        'NOMOR SERTIFIKAT': r.nomor_sertifikat,
-        'NAMA ASESOR': r.nama_asesor,
-        'TUK': r.tuk,
-        'Tgl Uji': r.tgl_uji,
-        'Tgl SK Hasil Uji': r.tgl_sk,
-        'K/BK': r.hasil
-      }));
-      const ws = XLSX.utils.json_to_sheet(exportRows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Rekap_UJK');
-      XLSX.writeFile(wb, `Rekap_UJK_LSP_PDRKI_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast('File Excel berhasil diunduh!', 'success');
-    }
-
-    function toRomanMonth(monthNum) {
-      const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-      return romans[(parseInt(monthNum, 10) || 1) - 1] || 'XI';
-    }
-
-    function getNextSkSequenceNumber() {
-      let maxSeq = 273;
-      skHistoryLogs.forEach((log) => {
-        [log.noKomite, log.nomorSkHasil].forEach((numStr) => {
-          const match = String(numStr || '').match(/^(\d+)/);
-          if (match) {
-            const val = parseInt(match[1], 10);
-            if (val > maxSeq) maxSeq = val;
-          }
-        });
-      });
-      return maxSeq + 1;
-    }
-
-    function applyAutoSkNumbers() {
-      const tglPleno = document.getElementById('skTanggalPenetapan')?.value || new Date().toISOString().slice(0, 10);
-      const [yearStr, monthStr] = tglPleno.split('-');
-      const romawi = toRomanMonth(monthStr);
-      const tahun = yearStr || '2026';
-
-      const baseSeq = getNextSkSequenceNumber();
-      const seqPleno = String(baseSeq).padStart(4, '0');
-      const seqHasil = String(baseSeq + 1).padStart(4, '0');
-
-      document.getElementById('skNoKomite').value = `${seqPleno}/LSP-PD RKI/SKD/${romawi}/${tahun}`;
-      document.getElementById('skNoSuratTugas').value = `${seqPleno}/LSP-PDRKI/ST/${romawi}/${tahun}`;
-      document.getElementById('skNoBeritaAcara').value = `${seqPleno}/LSP-PDRKI/BA/${romawi}/${tahun}`;
-      document.getElementById('skNomorSurat').value = `${seqHasil}/LSP-PD RKI/SKD/${romawi}/${tahun}`;
-    }
-
-    function recordSkHistoryLog(payload, formatLabel) {
-      const tuks = [...new Set(payload.targetRecords.map((r) => r.tuk))];
-      const skemas = [...new Set(payload.targetRecords.map((r) => r.nama_skema))];
-      const kCount = payload.targetRecords.filter((r) => r.hasil === 'K').length;
-      const bkCount = payload.targetRecords.filter((r) => r.hasil === 'BK').length;
-
-      skHistoryLogs.unshift({
-        id: 'sklog_' + Date.now(),
-        printedAt: new Date().toLocaleString('id-ID'),
-        format: formatLabel,
-        tuk: tuks.join(', ') || 'Semua TUK',
-        skemas: skemas.join(', '),
-        noKomite: payload.noKomite,
-        noSuratTugas: payload.noSuratTugas,
-        noBeritaAcara: payload.noBeritaAcara,
-        nomorSkHasil: payload.nomorSkHasil,
-        tglPenetapan: payload.tglPlenoIso,
-        totalPeserta: payload.targetRecords.length,
-        kCount,
-        bkCount
-      });
-      saveSkHistory();
-    }
-
-    function openSkHistoryModal() {
-      const container = document.getElementById('skHistoryTableContainer');
-      if (skHistoryLogs.length === 0) {
-        container.innerHTML = '<div class="p-8 text-center text-slate-500">Belum ada riwayat penerbitan SK. Silakan cetak SK Pleno &amp; Keputusan terlebih dahulu.</div>';
-      } else {
-        container.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="bg-slate-800 text-white text-[11px] uppercase">
-                <th class="px-3 py-2">No</th>
-                <th class="px-3 py-2">Waktu Cetak</th>
-                <th class="px-3 py-2">Format</th>
-                <th class="px-3 py-2">TUK &amp; Skema</th>
-                <th class="px-3 py-2">Nomor SK Pleno &amp; Hasil</th>
-                <th class="px-3 py-2 text-center">Peserta</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200">
-              ${skHistoryLogs.map((log, i) => `
-                <tr class="hover:bg-slate-50">
-                  <td class="px-3 py-2 text-center font-bold">${i + 1}</td>
-                  <td class="px-3 py-2 text-slate-600">${escapeHtml(log.printedAt)}</td>
-                  <td class="px-3 py-2">
-                    <span class="px-2 py-0.5 rounded font-bold text-[10px] ${log.format === 'WORD' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'}">${escapeHtml(log.format)}</span>
-                  </td>
-                  <td class="px-3 py-2">
-                    <div class="font-bold text-slate-900">${escapeHtml(log.tuk)}</div>
-                    <div class="text-[11px] text-slate-500">${escapeHtml(log.skemas)}</div>
-                  </td>
-                  <td class="px-3 py-2 font-mono text-[11px]">
-                    <div>Pleno: <strong>${escapeHtml(log.noKomite)}</strong></div>
-                    <div>Hasil: <strong>${escapeHtml(log.nomorSkHasil)}</strong></div>
-                  </td>
-                  <td class="px-3 py-2 text-center">
-                    <span class="font-bold">${log.totalPeserta}</span>
-                    <div class="text-[10px] text-emerald-700">${log.kCount} K / ${log.bkCount} BK</div>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
-      }
-      document.getElementById('skHistoryModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeSkHistoryModal() {
-      document.getElementById('skHistoryModal').classList.add('hidden');
-    }
-
-    function getDefaultLspLogoDataUrl() {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="100" viewBox="0 0 420 100"><rect width="420" height="100" fill="#ffffff"/><path d="M22 62 L16 32 L34 45 L50 22 L66 45 L84 32 L78 62 Z" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/><path d="M40 48 L48 56 L62 39" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="50" cy="68" rx="34" ry="8" fill="none" stroke="#dc2626" stroke-width="4"/><text x="98" y="45" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#dc2626">LSP Pekerja Domestik</text><text x="98" y="70" font-family="Arial, sans-serif" font-size="19" fill="#1e3a8a">Ratu Kompetensi Indonesia</text></svg>`;
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-    }
-
-    function handleSkLogoUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          localStorage.setItem(SK_LOGO_KEY, ev.target.result);
-          const statusEl = document.getElementById('skLogoStatusText');
-          if (statusEl) statusEl.textContent = `Logo kustom tersimpan (${file.name}) dan siap dipakai di Word & PDF.`;
-          showToast('Logo kop surat LSP berhasil disimpan!', 'success');
-        } catch (err) {
-          showToast('Ukuran gambar terlalu besar, gunakan file di bawah 500 KB.', 'error');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function openSkModal(groupKey = '') {
-      document.getElementById('skGroupKeyInput').value = groupKey;
-      try {
-        const saved = JSON.parse(localStorage.getItem(SK_CONFIG_KEY) || '{}');
-        if (saved.kota) document.getElementById('skKotaPenetapan').value = saved.kota;
-        if (saved.ketuaLsp) document.getElementById('skKetuaLsp').value = saved.ketuaLsp;
-        if (saved.komiteKetua) document.getElementById('skKomiteKetua').value = saved.komiteKetua;
-        if (saved.komiteAnggota1) document.getElementById('skKomiteAnggota1').value = saved.komiteAnggota1;
-        if (saved.komiteAnggota2) document.getElementById('skKomiteAnggota2').value = saved.komiteAnggota2;
-        if (saved.waktuPleno) document.getElementById('skWaktuPleno').value = saved.waktuPleno;
-      } catch (e) {}
-
-      applyAutoSkNumbers();
-
-      const target = groupKey ? records.filter((r) => `${r.tuk}||${r.tgl_uji}` === groupKey) : filteredRecords;
-      const tuks = [...new Set(target.map((r) => r.tuk))];
-      document.getElementById('skTargetSubtitle').textContent = `TUK: ${tuks.join(', ') || 'Semua'} (${target.length} Asesi)`;
-      document.getElementById('skModal').classList.remove('hidden');
-    }
-
-    function closeSkModal() {
-      document.getElementById('skModal').classList.add('hidden');
-    }
-
-    function collectSkFormPayload() {
-      const groupKey = document.getElementById('skGroupKeyInput').value;
-      const noKomite = document.getElementById('skNoKomite').value.trim();
-      const noSuratTugas = document.getElementById('skNoSuratTugas').value.trim();
-      const noBeritaAcara = document.getElementById('skNoBeritaAcara').value.trim();
-      const nomorSkHasil = document.getElementById('skNomorSurat').value.trim();
-      const tglKomiteIso = document.getElementById('skTglKomite').value;
-      const tglPlenoIso = document.getElementById('skTanggalPenetapan').value;
-      const waktuPleno = document.getElementById('skWaktuPleno').value.trim();
-      const kota = document.getElementById('skKotaPenetapan').value.trim();
-      const direkturLsp = document.getElementById('skKetuaLsp').value.trim();
-      const komiteKetua = document.getElementById('skKomiteKetua').value.trim();
-      const komiteAnggota1 = document.getElementById('skKomiteAnggota1').value.trim();
-      const komiteAnggota2 = document.getElementById('skKomiteAnggota2').value.trim();
-
-      localStorage.setItem(SK_CONFIG_KEY, JSON.stringify({
-        kota,
-        ketuaLsp: direkturLsp,
-        komiteKetua,
-        komiteAnggota1,
-        komiteAnggota2,
-        waktuPleno
-      }));
-
-      const targetRecords = groupKey
-        ? records.filter((r) => `${r.tuk}||${r.tgl_uji}` === groupKey)
-        : filteredRecords;
-
-      return {
-        groupKey,
-        noKomite,
-        noSuratTugas,
-        noBeritaAcara,
-        nomorSkHasil,
-        tglKomiteIso,
-        tglPlenoIso,
-        waktuPleno,
-        kota,
-        direkturLsp,
-        komiteKetua,
-        komiteAnggota1,
-        komiteAnggota2,
-        targetRecords
-      };
-    }
-
-    function generateSkHasilWord() {
-      const p = collectSkFormPayload();
-      if (p.targetRecords.length === 0) {
-        showToast('Tidak ada data asesi untuk dicetak pada SK.', 'error');
-        return;
-      }
-
-      p.targetRecords.forEach((tr) => {
-        const idx = records.findIndex((r) => r.id === tr.id);
-        if (idx !== -1 && p.tglPlenoIso) records[idx].tgl_sk = p.tglPlenoIso;
-      });
-      saveRecords();
-      applyFilters();
-
-      const tuks = [...new Set(p.targetRecords.map((r) => r.tuk))];
-      const tglUjis = [...new Set(p.targetRecords.map((r) => formatDateFullIndo(r.tgl_uji)))];
-      const kCount = p.targetRecords.filter((r) => r.hasil === 'K').length;
-      const bkCount = p.targetRecords.filter((r) => r.hasil === 'BK').length;
-
-      const skemaCountsMap = new Map();
-      p.targetRecords.forEach((r) => {
-        skemaCountsMap.set(r.nama_skema, (skemaCountsMap.get(r.nama_skema) || 0) + 1);
-      });
-      const skemaCountList = Array.from(skemaCountsMap.entries());
-
-      const tglKomiteFull = formatDateFullIndo(p.tglKomiteIso);
-      const tglPlenoFull = formatDateFullIndo(p.tglPlenoIso);
-      const hariPleno = getDayNameIndo(p.tglPlenoIso);
-      const [plenoY, plenoM, plenoD] = p.tglPlenoIso.split('-');
-      const bulanNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      const bulanPlenoNama = bulanNames[parseInt(plenoM, 10) - 1] || plenoM;
-
-      const [ky, km, kd] = p.tglKomiteIso.split('-').map(Number);
-      const stDateObj = new Date(ky, km - 1, kd - 1);
-      const tglStFull = formatDateFullIndo(`${stDateObj.getFullYear()}-${String(stDateObj.getMonth() + 1).padStart(2, '0')}-${String(stDateObj.getDate()).padStart(2, '0')}`);
-
-      const logoSrc = localStorage.getItem(SK_LOGO_KEY) || getDefaultLspLogoDataUrl();
-      const kopHtml = `
-        <table style="width:100%; border-collapse:collapse; margin-bottom:10px; border-bottom:2px solid #1e3a8a;">
-          <tr>
-            <td style="width:56%; vertical-align:middle; padding-bottom:6px;">
-              <img src="${logoSrc}" width="215" height="54" style="height:54px; width:auto;" alt="Logo LSP" />
-            </td>
-            <td style="width:44%; vertical-align:middle; font-size:8.5pt; color:#1e293b; padding-bottom:6px; line-height:1.35;">
-              <div>&#9742; +62 822-4171-4511 / 081 328 971 444</div>
-              <div>&#9993; lsp.pdrki@gmail.com</div>
-              <div>&#127760; https://lsppdratukomind.com</div>
-              <div>&#128205; Jalan Soekarno Hatta, Rt 01/Rw 02, Menganti, Kesugihan, Kertasari, Cilacap, Jawa Tengah</div>
-            </td>
-          </tr>
-        </table>
-      `;
-
-      const footerHtml = `
-        <div style="margin-top:16px; border-top:1px solid #94a3b8; padding-top:4px; text-align:center; font-size:8.5pt; color:#334155;">
-          Jalan Soekarno Hatta, Rt 01/Rw 02, Menganti, Kesugihan, Kertasari, Cilacap, Jawa Tengah<br/>
-          Email : lsp.pdrki@gmail.com &nbsp;&nbsp; No Hp. 081 328 971 444
-        </div>
-      `;
-
-      const pageBreak = `<br clear="all" style="page-break-before:always; mso-break-type:section-break;" />`;
-      const hurufList = 'abcdefghijklmnopqrstuvwxyz';
-
-      const skemaListRows = skemaCountList.map(([skemaName, cnt], idx) => `
-        <tr>
-          <td style="width:28px; vertical-align:top; padding:2px 4px;">${hurufList[idx] || (idx + 1)}.</td>
-          <td style="vertical-align:top; padding:2px 4px;">${escapeHtml(skemaName)} yang diikuti sebanyak ${cnt} (${terbilangIndo(cnt)}) peserta.</td>
-        </tr>
-      `).join('');
-
-      const pesertaPlenoRows = p.targetRecords.map((r, i) => `
-        <tr>
-          <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${i + 1}</td>
-          <td style="border:1px solid #000; padding:4px 6px;">${escapeHtml(r.nama.toUpperCase())}</td>
-          <td style="border:1px solid #000; padding:4px 6px;">${escapeHtml(r.nama_skema)}</td>
-          <td style="border:1px solid #000; padding:4px 6px; text-align:center; font-weight:bold; color:${r.hasil === 'K' ? '#15803d' : '#b91c1c'};">${r.hasil === 'K' ? 'Kompeten' : 'Belum Kompeten'}</td>
-          <td style="border:1px solid #000; padding:4px 6px;">${r.nomor_blangko ? 'Blangko: ' + escapeHtml(r.nomor_blangko) : ''}</td>
-        </tr>
-      `).join('');
-
-      const pesertaSkRows = p.targetRecords.map((r, i) => `
-        <tr>
-          <td style="border:1px solid #000; padding:4px 6px; text-align:center;">${i + 1}</td>
-          <td style="border:1px solid #000; padding:4px 6px;">${escapeHtml(r.nama.toUpperCase())}</td>
-          <td style="border:1px solid #000; padding:4px 6px;">${escapeHtml(r.nama_skema)}</td>
-          <td style="border:1px solid #000; padding:4px 6px; text-align:center; font-weight:bold; color:${r.hasil === 'K' ? '#15803d' : '#b91c1c'};">${r.hasil === 'K' ? 'Kompeten' : 'Belum Kompeten'}</td>
-          <td style="border:1px solid #000; padding:4px 6px;">${r.nomor_sertifikat ? 'No. Sertifikat: ' + escapeHtml(r.nomor_sertifikat) : ''}</td>
-        </tr>
-      `).join('');
-
-      const wordHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>SK Pleno &amp; Keputusan Hasil Uji Kompetensi</title>
-          <style>
-            @page { size: A4 portrait; margin: 1.5cm 1.8cm 1.5cm 1.8cm; }
-            body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #000; line-height: 1.35; }
-            .center-bold { text-align: center; font-weight: bold; }
-            table.clause { width: 100%; border-collapse: collapse; margin-top: 6px; }
-            table.clause td { vertical-align: top; padding: 3px 2px; text-align: justify; }
-            table.grid { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 10pt; }
-            table.grid th { border: 1px solid #000; background-color: #f1f5f9; padding: 5px 6px; text-align: center; font-weight: bold; }
-            table.ttd { width: 100%; border-collapse: collapse; margin-top: 14px; }
-            table.ttd td { vertical-align: top; padding: 2px 4px; }
-          </style>
-        </head>
-        <body>
-          ${kopHtml}
-          <div class="center-bold" style="font-size:12pt;">KEPUTUSAN DIREKTUR</div>
-          <div class="center-bold" style="font-size:12pt;">LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA</div>
-          <div class="center-bold" style="font-size:11pt;">NOMOR : ${escapeHtml(p.noKomite)}</div>
-          <div class="center-bold" style="margin-top:6px;">TENTANG</div>
-          <div class="center-bold">PENETAPAN PERSONIL KOMITE TEKNIS PENGAMBIL KEPUTUSAN</div>
-          <div class="center-bold">LEMBAGA SERTIFIKASI PROFESI RATU KOMPETENSI INDONESIA</div>
-
-          <table class="clause">
-            <tr>
-              <td style="width:95px;">Menimbang</td>
-              <td style="width:14px;">:</td>
-              <td>
-                <ol style="margin:0; padding-left:18px;">
-                  <li>Perlunya dibentuk Personil Pengambil Keputusan Sertifikasi Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia pada pelaksanaan uji kompetensi di TUK ${escapeHtml(tuks.join(', '))} (${escapeHtml(tglUjis.join(', '))});</li>
-                  <li>Untuk menetapkan personil Pengambil Keputusan Sertifikasi Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia perlu ditetapkan dengan Keputusan Direktur LSP Pekerja Domestik Ratu Kompetensi Indonesia.</li>
-                </ol>
-              </td>
-            </tr>
-            <tr>
-              <td>Mengingat</td>
-              <td>:</td>
-              <td>
-                <ol style="margin:0; padding-left:18px;">
-                  <li>Undang-Undang Nomor 13 Tahun 2003 tentang Ketenagakerjaan;</li>
-                  <li>Peraturan Pemerintah Republik Indonesia Nomor 31 Tahun 2006 tentang Sistem Pelatihan Kerja Nasional;</li>
-                  <li>Peraturan Pemerintah Republik Indonesia Nomor 10 Tahun 2018 tentang Pembentukan BNSP;</li>
-                  <li>Peraturan Presiden Republik Indonesia Nomor 8 Tahun 2012 tentang Kerangka Kualifikasi Nasional Indonesia;</li>
-                  <li>Peraturan Menteri Tenaga Kerja dan Transmigrasi RI Nomor 5 Tahun 2012 tentang Standardisasi Kompetensi Kerja Nasional;</li>
-                  <li>Peraturan BNSP Nomor 1/BNSP/III/2014 tentang Pedoman Penilaian Kesesuaian Persyaratan Umum Lembaga Sertifikasi Profesi;</li>
-                  <li>Peraturan BNSP Nomor: 2/BNSP/III/2014 tentang Pedoman Pembentukan Lembaga Sertifikasi Profesi (LSP);</li>
-                  <li>Peraturan Badan Nasional Sertifikasi Profesi Nomor : 09/BNSP.301/XI/2013 tentang Pedoman Pelaksanaan Asesmen Kompetensi;</li>
-                  <li>Peraturan BNSP Nomor : 2/BNSP/XI/2017 Tentang Pedoman Pengembangan dan Pemeliharaan Skema Sertifikasi Profesi.</li>
-                </ol>
-              </td>
-            </tr>
-          </table>
-
-          <div class="center-bold" style="margin:8px 0;">MEMUTUSKAN</div>
-
-          <table class="clause">
-            <tr>
-              <td style="width:95px;">Menetapkan</td>
-              <td style="width:14px;">:</td>
-              <td>Keputusan Direktur Pekerja Domestik Ratu Kompetensi Indonesia Tentang Penetapan Personil Pengambil Keputusan Sertifikasi Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia.</td>
-            </tr>
-            <tr>
-              <td>Pertama</td>
-              <td>:</td>
-              <td>Mengangkat nama-nama yang tersebut dalam lampiran 1 keputusan ini sebagai Personil Pengambil Keputusan Sertifikasi Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia.</td>
-            </tr>
-            <tr>
-              <td>Kedua</td>
-              <td>:</td>
-              <td>Masa kerja Personil Pengambil Keputusan Sertifikasi yang diangkat adalah terhitung 1 Hari sejak tanggal ditetapkan.</td>
-            </tr>
-            <tr>
-              <td>Ketiga</td>
-              <td>:</td>
-              <td>Keputusan ini berlaku sejak tanggal ditetapkan, dengan ketentuan apabila di kemudian hari terdapat kekeliruan dalam penetapan ini akan dilakukan perbaikan sebagaimana mestinya.</td>
-            </tr>
-          </table>
-
-          <table class="ttd">
-            <tr>
-              <td style="width:55%;"></td>
-              <td style="width:45%;">
-                Ditetapkan di : ${escapeHtml(p.kota)}<br/>
-                Pada Tanggal : ${escapeHtml(tglKomiteFull)}<br/><br/>
-                Direktur<br/>
-                LSP PD Ratu Kompetensi Indonesia<br/><br/><br/><br/>
-                <strong><u>${escapeHtml(p.direkturLsp)}</u></strong>
-              </td>
-            </tr>
-          </table>
-          ${footerHtml}
-
-          ${pageBreak}
-          ${kopHtml}
-          <table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
-            <tr><td style="width:95px;">Lampiran</td><td style="width:14px;">:</td><td>Keputusan Direktur LSP PD Ratu Kompetensi Indonesia</td></tr>
-            <tr><td>Nomor</td><td>:</td><td>${escapeHtml(p.noKomite)}</td></tr>
-            <tr><td>Tanggal</td><td>:</td><td>${escapeHtml(tglKomiteFull)}</td></tr>
-            <tr><td>Tentang</td><td>:</td><td>Penetapan Personil Komite Teknis Pengambil Keputusan</td></tr>
-          </table>
-
-          <div class="center-bold" style="font-size:11.5pt; margin:10px 0;">PERSONIL KOMITE TEKNIS PENGAMBIL KEPUTUSAN</div>
-          <table class="grid">
-            <thead>
-              <tr>
-                <th style="width:45px;">No</th>
-                <th>Nama</th>
-                <th style="width:160px;">Jabatan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="border:1px solid #000; padding:6px; text-align:center;">1</td><td style="border:1px solid #000; padding:6px;">${escapeHtml(p.komiteKetua)}</td><td style="border:1px solid #000; padding:6px;">Ketua</td></tr>
-              <tr><td style="border:1px solid #000; padding:6px; text-align:center;">2</td><td style="border:1px solid #000; padding:6px;">${escapeHtml(p.komiteAnggota1)}</td><td style="border:1px solid #000; padding:6px;">Anggota</td></tr>
-              <tr><td style="border:1px solid #000; padding:6px; text-align:center;">3</td><td style="border:1px solid #000; padding:6px;">${escapeHtml(p.komiteAnggota2)}</td><td style="border:1px solid #000; padding:6px;">Anggota</td></tr>
-            </tbody>
-          </table>
-
-          <table class="ttd">
-            <tr>
-              <td style="width:55%;"></td>
-              <td style="width:45%;">
-                Ditetapkan di : ${escapeHtml(p.kota)}<br/>
-                Pada Tanggal : ${escapeHtml(tglKomiteFull)}<br/><br/>
-                Direktur<br/>
-                LSP PD Ratu Kompetensi Indonesia<br/><br/><br/><br/>
-                <strong><u>${escapeHtml(p.direkturLsp)}</u></strong>
-              </td>
-            </tr>
-          </table>
-          ${footerHtml}
-
-          ${pageBreak}
-          ${kopHtml}
-          <div class="center-bold" style="font-size:12pt;">SURAT TUGAS RAPAT PLENO</div>
-          <div class="center-bold" style="font-size:11pt; margin-bottom:12px;">Nomor : ${escapeHtml(p.noSuratTugas)}</div>
-
-          <table class="clause">
-            <tr>
-              <td style="width:95px;">Dasar</td>
-              <td style="width:14px;">:</td>
-              <td>Perintah Direktur LSP PD Ratu Kompetensi Indonesia</td>
-            </tr>
-          </table>
-
-          <div class="center-bold" style="margin:12px 0;">MENUGASKAN</div>
-
-          <table class="clause">
-            <tr>
-              <td style="width:95px;">Kepada</td>
-              <td style="width:14px;">:</td>
-              <td>
-                <table style="width:100%; border-collapse:collapse;">
-                  <tr><td style="width:220px; padding:2px 0;">${escapeHtml(p.komiteKetua)}</td><td>Ketua Komite Teknis</td></tr>
-                  <tr><td style="padding:2px 0;">${escapeHtml(p.komiteAnggota1)}</td><td>Anggota Komite Teknis</td></tr>
-                  <tr><td style="padding:2px 0;">${escapeHtml(p.komiteAnggota2)}</td><td>Anggota Komite Teknis</td></tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding-top:8px;">Untuk</td>
-              <td style="padding-top:8px;">:</td>
-              <td style="padding-top:8px;">Melaksanakan Rapat Pleno Hasil Uji Kompetensi TUK ${escapeHtml(tuks.join(', '))} (${escapeHtml(tglUjis.join(', '))})</td>
-            </tr>
-            <tr>
-              <td style="padding-top:8px;">Pada</td>
-              <td style="padding-top:8px;">:</td>
-              <td style="padding-top:8px;">
-                <table style="width:100%; border-collapse:collapse;">
-                  <tr><td style="width:110px; padding:2px 0;">Hari/Tanggal</td><td style="width:12px;">:</td><td>${escapeHtml(hariPleno)}, ${escapeHtml(tglPlenoFull)}</td></tr>
-                  <tr><td style="padding:2px 0;">Waktu</td><td>:</td><td>${escapeHtml(p.waktuPleno)}</td></tr>
-                  <tr><td style="padding:2px 0;">Tempat</td><td>:</td><td>LSP PD Ratu Kompetensi Indonesia</td></tr>
-                  <tr><td style="padding:2px 0; vertical-align:top;">Alamat</td><td style="vertical-align:top;">:</td><td>Jalan Soekarno Hatta, Rt 01/Rw 02, Menganti, Kesugihan, Kertasari, Cilacap, Jawa Tengah</td></tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-
-          <p style="margin-top:12px;">Demikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>
-
-          <table class="ttd">
-            <tr>
-              <td style="width:58%;"></td>
-              <td style="width:42%;">
-                ${escapeHtml(p.kota)}, ${escapeHtml(tglStFull)}<br/>
-                Direktur,<br/><br/><br/><br/>
-                <strong><u>${escapeHtml(p.direkturLsp)}</u></strong>
-              </td>
-            </tr>
-          </table>
-          ${footerHtml}
-
-          ${pageBreak}
-          ${kopHtml}
-          <div class="center-bold" style="font-size:11.5pt;">BERITA ACARA</div>
-          <div class="center-bold" style="font-size:11.5pt;">RAPAT PLENO KOMITE SERTIFIKASI</div>
-          <div class="center-bold" style="font-size:11.5pt;">ASESMEN/UJI KOMPETENSI PELAKSANAAN SERTIFIKASI</div>
-          <div class="center-bold" style="font-size:11pt; margin-bottom:10px;">${escapeHtml(p.noBeritaAcara)}</div>
-
-          <p style="text-align:justify;">
-            Pada hari ini <strong>${escapeHtml(hariPleno)}</strong> tanggal <strong>${parseInt(plenoD, 10)}</strong> bulan <strong>${escapeHtml(bulanPlenoNama)}</strong> tahun <strong>${escapeHtml(plenoY)}</strong>. Bertempat di kantor LSP Pekerja Domestik Ratu Kompetensi Indonesia telah dilakukan rapat Pleno Komite Teknis Sertifikasi LSP Pekerja Domestik Ratu Kompetensi Indonesia guna menetapkan keputusan dan penetapan atas hasil Uji Kompetensi pada TUK <strong>${escapeHtml(tuks.join(', '))}</strong> (Tanggal Uji: ${escapeHtml(tglUjis.join(', '))}) dengan Skema :
-          </p>
-
-          <table style="width:100%; border-collapse:collapse; margin-left:18px;">
-            ${skemaListRows}
-          </table>
-
-          <p>Dengan total peserta sebanyak <strong>${p.targetRecords.length} (${terbilangIndo(p.targetRecords.length)})</strong> peserta.</p>
-          <p style="margin-bottom:4px;">Komite Sertifikasi yang hadir :</p>
-
-          <table class="grid" style="margin-top:2px;">
-            <tbody>
-              <tr><td style="border:1px solid #000; padding:5px; width:35px; text-align:center;">1</td><td style="border:1px solid #000; padding:5px;">${escapeHtml(p.komiteKetua)}</td><td style="border:1px solid #000; padding:5px; width:140px;">Ketua</td></tr>
-              <tr><td style="border:1px solid #000; padding:5px; text-align:center;">2</td><td style="border:1px solid #000; padding:5px;">${escapeHtml(p.komiteAnggota1)}</td><td style="border:1px solid #000; padding:5px;">Anggota</td></tr>
-              <tr><td style="border:1px solid #000; padding:5px; text-align:center;">3</td><td style="border:1px solid #000; padding:5px;">${escapeHtml(p.komiteAnggota2)}</td><td style="border:1px solid #000; padding:5px;">Anggota</td></tr>
-            </tbody>
-          </table>
-
-          <p style="margin-top:10px; margin-bottom:4px;">Dengan penjelasan sebagai berikut :</p>
-          <p style="text-align:justify; margin-top:0;">
-            Berdasarkan hasil rekomendasi asesor dan setelah mencermati prosedur asesmen serta bukti-bukti (observasi langsung) peserta, nama-nama peserta terlampir direkomendasikan kompeten <strong>${kCount} (${terbilangIndo(kCount)})</strong> dan belum kompeten <strong>${bkCount} (${terbilangIndo(bkCount)})</strong> sebagaimana terlampir.
-          </p>
-          <p style="text-align:justify;">
-            Memohon kepada Direktur LSP Pekerja Domestik Ratu Kompetensi Indonesia untuk menindaklanjuti hasil keputusan Rapat Pleno ini.
-          </p>
-          <p>Demikian berita acara Rapat Pleno ini dibuat agar dapat dipergunakan sebagaimana mestinya.</p>
-
-          <div style="text-align:right; margin-top:10px; margin-bottom:4px;">${escapeHtml(p.kota)}, ${escapeHtml(tglPlenoFull)}</div>
-          <table class="ttd" style="text-align:center;">
-            <tr>
-              <td style="width:33.3%;"><strong>Ketua Komite Teknis</strong><br/><br/><br/><br/><strong><u>${escapeHtml(p.komiteKetua)}</u></strong></td>
-              <td style="width:33.3%;"><strong>Anggota Komite Teknis</strong><br/><br/><br/><br/><strong><u>${escapeHtml(p.komiteAnggota1)}</u></strong></td>
-              <td style="width:33.3%;"><strong>Anggota Komite Teknis</strong><br/><br/><br/><br/><strong><u>${escapeHtml(p.komiteAnggota2)}</u></strong></td>
-            </tr>
-          </table>
-          ${footerHtml}
-
-          ${pageBreak}
-          ${kopHtml}
-          <div class="center-bold" style="font-size:11.5pt;">HASIL RAPAT PLENO KOMITE SERTIFIKASI</div>
-          <div class="center-bold" style="font-size:11.5pt;">ASESMEN/UJI KOMPETENSI PELAKSANAAN SERTIFIKASI</div>
-          <div style="text-align:center; font-size:10pt; margin-bottom:8px;">TUK : ${escapeHtml(tuks.join(', '))} &nbsp;|&nbsp; Tanggal Uji : ${escapeHtml(tglUjis.join(', '))}</div>
-
-          <table class="grid">
-            <thead>
-              <tr>
-                <th style="width:40px;">No.</th>
-                <th>Nama</th>
-                <th style="width:155px;">Skema</th>
-                <th style="width:110px;">Hasil Uji</th>
-                <th style="width:115px;">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${pesertaPlenoRows}
-            </tbody>
-          </table>
-
-          <div style="text-align:right; margin-top:12px; margin-bottom:4px;">${escapeHtml(p.kota)}, ${escapeHtml(tglPlenoFull)}</div>
-          <table class="ttd" style="text-align:center;">
-            <tr>
-              <td style="width:33.3%;"><strong>Ketua Komite Teknis</strong><br/><br/><br/><br/><strong><u>${escapeHtml(p.komiteKetua)}</u></strong></td>
-              <td style="width:33.3%;"><strong>Anggota Komite Teknis</strong><br/><br/><br/><br/><strong><u>${escapeHtml(p.komiteAnggota1)}</u></strong></td>
-              <td style="width:33.3%;"><strong>Anggota Komite Teknis</strong><br/><br/><br/><br/><strong><u>${escapeHtml(p.komiteAnggota2)}</u></strong></td>
-            </tr>
-          </table>
-          ${footerHtml}
-
-          ${pageBreak}
-          ${kopHtml}
-          <div class="center-bold" style="font-size:12pt;">SURAT KEPUTUSAN DIREKTUR</div>
-          <div class="center-bold" style="font-size:12pt;">LSP PD RATU KOMPETENSI INDONESIA</div>
-          <div class="center-bold" style="font-size:11pt;">NOMOR: ${escapeHtml(p.nomorSkHasil)}</div>
-          <div class="center-bold" style="margin-top:6px; margin-bottom:8px;">TENTANG PENETAPAN HASIL UJI KOMPETENSI</div>
-
-          <table class="clause">
-            <tr>
-              <td style="width:95px;">Menimbang</td>
-              <td style="width:14px;">:</td>
-              <td>
-                <ol style="margin:0; padding-left:18px;">
-                  <li>Bahwa dalam rangka menetapkan hasil uji kompetensi yang ditetapkan dalam pleno oleh Komite Teknis Hasil Uji Kompetensi sebagai Tim Pengambil Keputusan Sertifikasi yang dikeluarkan oleh Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia pada TUK ${escapeHtml(tuks.join(', '))} (${escapeHtml(tglUjis.join(', '))});</li>
-                  <li>Bahwa hasil dari keputusan pleno Komite Teknis Hasil Uji Kompetensi perlu ditetapkan dalam surat keputusan;</li>
-                </ol>
-              </td>
-            </tr>
-            <tr>
-              <td>Mengingat</td>
-              <td>:</td>
-              <td>
-                <ol style="margin:0; padding-left:18px;">
-                  <li>Pedoman Badan Nasional Sertifikasi Profesi (BNSP) 301 Nomor : 09/BNSP.301/XI/2013 tentang Pedoman Pelaksanaan Uji Kompetensi.</li>
-                  <li>Standar Operasional Prosedur (SOP) Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia tentang Sertifikasi Kompetensi.</li>
-                </ol>
-              </td>
-            </tr>
-          </table>
-
-          <div class="center-bold" style="margin:10px 0;">MEMUTUSKAN</div>
-
-          <table class="clause">
-            <tr>
-              <td style="width:95px;">Menetapkan</td>
-              <td style="width:14px;">:</td>
-              <td>Keputusan Direktur Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia tentang PENETAPAN HASIL UJI KOMPETENSI.</td>
-            </tr>
-            <tr>
-              <td>Pertama</td>
-              <td>:</td>
-              <td>Hasil Uji Kompetensi di Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia sebagaimana tercantum dalam lampiran yang tidak terpisahkan dari surat keputusan Direktur Lembaga Sertifikasi Profesi Pekerja Domestik Ratu Kompetensi Indonesia.</td>
-            </tr>
-            <tr>
-              <td>Kedua</td>
-              <td>:</td>
-              <td>Menetapkan Kompeten (${kCount} peserta) atau Belum Kompeten (${bkCount} peserta) terhadap nama-nama peserta uji kompetensi sebagaimana tercantum dalam lampiran surat keputusan ini.</td>
-            </tr>
-            <tr>
-              <td>Ketiga</td>
-              <td>:</td>
-              <td>Keputusan ini berlaku sejak tanggal ditetapkan dan apabila terdapat kekeliruan / kesalahan akan dibetulkan / diperbaiki sebagaimana mestinya.</td>
-            </tr>
-          </table>
-
-          <table class="ttd">
-            <tr>
-              <td style="width:55%;"></td>
-              <td style="width:45%;">
-                Ditetapkan di : ${escapeHtml(p.kota)}<br/>
-                Pada Tanggal : ${escapeHtml(tglPlenoFull)}<br/><br/>
-                Direktur<br/>
-                LSP PD Ratu Kompetensi Indonesia<br/><br/><br/><br/>
-                <strong><u>${escapeHtml(p.direkturLsp)}</u></strong>
-              </td>
-            </tr>
-          </table>
-          ${footerHtml}
-
-          ${pageBreak}
-          ${kopHtml}
-          <table style="width:100%; border-collapse:collapse; margin-bottom:10px;">
-            <tr><td style="width:95px;">Lampiran</td><td style="width:14px;">:</td><td>Keputusan Direktur LSP PD Ratu Kompetensi Indonesia</td></tr>
-            <tr><td>Nomor</td><td>:</td><td>${escapeHtml(p.nomorSkHasil)}</td></tr>
-            <tr><td>Tanggal</td><td>:</td><td>${escapeHtml(tglPlenoFull)}</td></tr>
-            <tr><td>Tentang</td><td>:</td><td>Penetapan Hasil Uji Kompetensi (${escapeHtml(tuks.join(', '))})</td></tr>
-          </table>
-
-          <div class="center-bold" style="font-size:11.5pt; margin:8px 0;">DAFTAR NAMA HASIL UJI KOMPETENSI</div>
-          <table class="grid">
-            <thead>
-              <tr>
-                <th style="width:40px;">No.</th>
-                <th>Nama</th>
-                <th style="width:155px;">Skema</th>
-                <th style="width:110px;">Hasil Uji</th>
-                <th style="width:145px;">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${pesertaSkRows}
-            </tbody>
-          </table>
-
-          <table class="ttd">
-            <tr>
-              <td style="width:55%;"></td>
-              <td style="width:45%;">
-                Ditetapkan di : ${escapeHtml(p.kota)}<br/>
-                Pada Tanggal : ${escapeHtml(tglPlenoFull)}<br/><br/>
-                Direktur<br/>
-                LSP PD Ratu Kompetensi Indonesia<br/><br/><br/><br/>
-                <strong><u>${escapeHtml(p.direkturLsp)}</u></strong>
-              </td>
-            </tr>
-          </table>
-          ${footerHtml}
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const safeFileName = tuks.length === 1 ? tuks[0].replace(/[^a-zA-Z0-9_-]/g, '_') : 'Semua_TUK';
-      a.href = url;
-      a.download = `SK_Pleno_dan_Keputusan_${safeFileName}_${p.tglPlenoIso || '2026'}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      recordSkHistoryLog(p, 'WORD');
-      closeSkModal();
-      showToast(`File Word (.doc) SK Pleno & Keputusan (${p.nomorSkHasil}) berhasil diunduh & tercatat di Log Riwayat!`, 'success');
-    }
-
-    function handleGenerateSkPdf(e) {
-      e.preventDefault();
-      const p = collectSkFormPayload();
-      if (p.targetRecords.length === 0) {
-        showToast('Tidak ada data asesi untuk dicetak pada SK.', 'error');
-        return;
-      }
-
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const tuks = [...new Set(p.targetRecords.map((r) => r.tuk))];
-      const tglPlenoFull = formatDateFullIndo(p.tglPlenoIso);
-
-      doc.setFont('times', 'bold');
-      doc.setFontSize(13);
-      doc.text('SURAT KEPUTUSAN DIREKTUR', 105, 22, { align: 'center' });
-      doc.text('LSP PEKERJA DOMESTIK RATU KOMPETENSI INDONESIA', 105, 28, { align: 'center' });
-      doc.setFontSize(11);
-      doc.text(`NOMOR: ${p.nomorSkHasil}`, 105, 34, { align: 'center' });
-      doc.text('TENTANG PENETAPAN HASIL UJI KOMPETENSI', 105, 42, { align: 'center' });
-
-      doc.setFont('times', 'normal');
-      doc.setFontSize(10.5);
-      doc.text(`TUK Pelaksana : ${tuks.join(', ')}`, 20, 52);
-      doc.text(`Total Peserta : ${p.targetRecords.length} (${terbilangIndo(p.targetRecords.length)}) peserta`, 20, 58);
-
-      doc.autoTable({
-        startY: 64,
-        head: [['No.', 'Nama Asesi', 'Skema', 'Hasil Uji', 'No. Sertifikat / Keterangan']],
-        body: p.targetRecords.map((r, i) => [
-          i + 1,
-          r.nama.toUpperCase(),
-          r.nama_skema,
-          r.hasil === 'K' ? 'Kompeten' : 'Belum Kompeten',
-          r.nomor_sertifikat || (r.nomor_blangko ? 'Blangko: ' + r.nomor_blangko : '-')
-        ]),
-        styles: { font: 'times', fontSize: 9.5, cellPadding: 2 },
-        headStyles: { fillColor: [30, 58, 138], textColor: 255 }
-      });
-
-      const finalY = (doc.lastAutoTable?.finalY || 140) + 14;
-      doc.text(`Ditetapkan di : ${p.kota}`, 125, finalY);
-      doc.text(`Pada Tanggal : ${tglPlenoFull}`, 125, finalY + 6);
-      doc.text('Direktur LSP PD Ratu Kompetensi Indonesia,', 125, finalY + 14);
-      doc.setFont('times', 'bold');
-      doc.text(p.direkturLsp, 125, finalY + 34);
-
-      const safeFileName = tuks.length === 1 ? tuks[0].replace(/[^a-zA-Z0-9_-]/g, '_') : 'Semua_TUK';
-      doc.save(`SK_Hasil_UJK_${safeFileName}_${p.tglPlenoIso || '2026'}.pdf`);
-      recordSkHistoryLog(p, 'PDF');
-      closeSkModal();
-      showToast(`File PDF SK Hasil Uji (${p.nomorSkHasil}) berhasil diunduh & tercatat di Log Riwayat!`, 'success');
-    }
-
-    function exportRekapPdf() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      doc.setFontSize(13);
-      doc.setFont('helvetica', 'bold');
-      doc.text('LAPORAN REKAPITULASI UJI KOMPETENSI - LSP PD RATU KOMPETENSI INDONESIA', 14, 16);
-      doc.autoTable({
-        startY: 22,
-        head: [['No', 'NIK', 'Nama Asesi', 'Skema', 'TUK', 'Tgl Uji', 'Asesor', 'No. Blangko', 'No. Sertifikat', 'Hasil']],
-        body: filteredRecords.map((r, i) => [
-          i + 1, r.nik, r.nama, r.nama_skema, r.tuk, r.tgl_uji, r.nama_asesor, r.nomor_blangko || '-', r.nomor_sertifikat || '-', r.hasil
-        ]),
-        styles: { fontSize: 8, cellPadding: 1.8 }
-      });
-      doc.save(`Laporan_Rekap_UJK_${new Date().toISOString().slice(0, 10)}.pdf`);
-      showToast('Laporan Rekap PDF berhasil diunduh!', 'success');
-    }
-
-    window.addEventListener('click', (e) => {
-      if (!e.target.closest('#dropdownTukWrapper')) document.getElementById('menuMultiTuk')?.classList.add('hidden');
-      if (!e.target.closest('#dropdownSkemaWrapper')) document.getElementById('menuMultiSkema')?.classList.add('hidden');
-      if (!e.target.closest('#dropdownAsesorWrapper')) document.getElementById('menuMultiAsesor')?.classList.add('hidden');
-      if (!e.target.closest('#drvKeteranganWrapper')) document.getElementById('drvKetDropdownMenu')?.classList.add('hidden');
-    });
-
-    window.onload = function () {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        records = raw ? JSON.parse(raw) : buildSeedRecords();
-        if (!Array.isArray(records) || records.length === 0) records = buildSeedRecords();
-      } catch (e) {
-        records = buildSeedRecords();
-      }
-      try {
-        const rawTuk = localStorage.getItem(MASTER_TUK_KEY);
-        masterTuks = rawTuk ? JSON.parse(rawTuk) : buildDefaultMasterTuks();
-        if (!Array.isArray(masterTuks) || masterTuks.length === 0) masterTuks = buildDefaultMasterTuks();
-      } catch (e) {
-        masterTuks = buildDefaultMasterTuks();
-      }
-      try {
-        const rawAsr = localStorage.getItem(MASTER_ASESOR_KEY);
-        masterAsesors = rawAsr ? JSON.parse(rawAsr) : buildDefaultMasterAsesors();
-        if (!Array.isArray(masterAsesors) || masterAsesors.length === 0) masterAsesors = buildDefaultMasterAsesors();
-      } catch (e) {
-        masterAsesors = buildDefaultMasterAsesors();
-      }
-      syncMasterFromRecords();
-      try {
-        const rawHist = localStorage.getItem(SK_HISTORY_KEY);
-        skHistoryLogs = rawHist ? JSON.parse(rawHist) : [];
-        if (!Array.isArray(skHistoryLogs)) skHistoryLogs = [];
-      } catch (e) {
-        skHistoryLogs = [];
-      }
-      try {
-        const rawDrive = localStorage.getItem(DRIVE_LINKS_KEY);
-        monthlyDriveLinks = rawDrive ? JSON.parse(rawDrive) : buildDefaultDriveLinks();
-        if (!Array.isArray(monthlyDriveLinks)) monthlyDriveLinks = buildDefaultDriveLinks();
-      } catch (e) {
-        monthlyDriveLinks = buildDefaultDriveLinks();
-      }
-      const inpTgl = document.getElementById('inpTglUji');
-      if (inpTgl && !inpTgl.value) inpTgl.value = new Date().toISOString().slice(0, 10);
-      const drvBulan = document.getElementById('drvPeriodeBulan');
-      if (drvBulan && !drvBulan.value) drvBulan.value = new Date().toISOString().slice(0, 7);
-
-      const savedGasUrl = localStorage.getItem(CLOUD_URL_KEY) || '';
-      const savedGasYear = localStorage.getItem(CLOUD_YEAR_KEY) || String(new Date().getFullYear());
-      const activeSessionMode = sessionStorage.getItem(SESSION_AUTH_MODE_KEY) || '';
-      const loginUrlInput = document.getElementById('loginGasUrl');
-      const loginYearSelect = document.getElementById('loginDataYear');
-      if (loginUrlInput && savedGasUrl) loginUrlInput.value = savedGasUrl;
-      if (loginYearSelect && savedGasYear) loginYearSelect.value = savedGasYear;
-      if (activeSessionMode) {
-        document.getElementById('adminLoginOverlay')?.classList.add('hidden');
-      }
-      updateCloudStatusIndicators();
-
-      refreshDuplicateAudit();
-      updateSkHistoryBadge();
-      renderDriveKetChecklist();
-      renderMonthlyDriveLinks();
-      populateFilterOptions();
-      updateMultiLabels();
-      applyFilters();
-      lucide.createIcons();
-    };
-  </script>
-</body>
-</html>
+// ... existing code ... -->
