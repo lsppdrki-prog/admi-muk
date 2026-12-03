@@ -621,10 +621,10 @@
                   </div>
                   <div>
                     <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                      <span>Rekap Data UJK Ganti Skema (NIK Sama, Skema Berbeda)</span>
+                      <span>Rekap Data UJK Ganti Skema / UJK Ulang (NIK Sama)</span>
                       <span id="badgeGantiSkemaCount" class="px-2.5 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 text-[11px] font-bold">0 Peserta</span>
                     </h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Peserta dengan NIK yang sama namun mengikuti skema berbeda otomatis direkap di sini (NIK + Skema sama tetap ditolak)</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Peserta dengan NIK yang sama—baik untuk ganti skema maupun UJK ulang di skema yang sama—tetap diterima dan otomatis direkap di sini</p>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -1065,6 +1065,7 @@
             <select id="editAsesiHasil" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
               <option value="K">Kompeten (K)</option>
               <option value="BK">Belum Kompeten (BK)</option>
+              <option value="TH">Tidak Hadir (TH)</option>
             </select>
           </div>
         </div>
@@ -1436,6 +1437,36 @@
       showToast('Koneksi Google Apps Script diputuskan (Mode Lokal Aktif).', 'info');
     }
 
+    function fetchJsonpFromGas_(baseUrl, paramsObj) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__gasJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout terhubung ke Google Apps Script. Pastikan Deploy Web App sudah dipilih "Who has access: Anyone" dan VPN browser dimatikan.'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = (payload) => {
+          cleanup();
+          resolve(payload);
+        };
+
+        const q = new URLSearchParams({ ...paramsObj, callback: cbName });
+        script.src = `${baseUrl}?${q.toString()}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Browser memblokir akses ke script.google.com. Matikan VPN Firefox atau pastikan Deploy Apps Script memilih "Anyone".'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
     async function pullFromGoogleSheets(manualNotify = true) {
       if (manualNotify) saveCloudConfigOnly();
       const { url, year, email, password } = getCloudSettings();
@@ -1450,25 +1481,28 @@
       const btn = document.getElementById('btnPullCloud');
       if (btn) btn.disabled = true;
       try {
-        const query = new URLSearchParams({
+        const paramsObj = {
           action: 'fetchAll',
           year,
           email: email || ALLOWED_ADMIN_EMAIL,
           password: password || '',
           nocache: '1'
-        });
-        const res = await fetch(`${url}?${query.toString()}`);
-        const rawText = await res.text();
+        };
         let data;
         try {
-          data = JSON.parse(rawText);
-        } catch (parseErr) {
+          const query = new URLSearchParams(paramsObj);
+          const res = await fetch(`${url}?${query.toString()}`, { redirect: 'follow' });
+          const rawText = await res.text();
           if (rawText.trim().startsWith('<')) {
-            throw new Error('Server Google mengembalikan halaman HTML. Pastikan di Google Apps Script Anda memilih "Who has access: Anyone" dan gunakan URL berakhiran /exec.');
+            throw new Error('HTML_REDIRECT');
           }
-          throw new Error('Respon server tidak valid: ' + rawText.slice(0, 80));
+          data = JSON.parse(rawText);
+        } catch (fetchErr) {
+          // Fallback otomatis ke JSONP jika Firefox / VPN memblokir redirect fetch CORS
+          data = await fetchJsonpFromGas_(url, paramsObj);
         }
-        if (!data.ok) throw new Error(data.error || 'Gagal menarik data dari Google Sheets.');
+
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Gagal menarik data dari Google Sheets.');
 
         if (Array.isArray(data.records)) {
           records = data.records.map((r) => ({
@@ -1479,11 +1513,11 @@
           }));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
         }
-        if (Array.isArray(data.masterTuks) && data.masterTuks.length > 0) {
+        if (Array.isArray(data.masterTuks)) {
           masterTuks = data.masterTuks;
           localStorage.setItem(MASTER_TUK_KEY, JSON.stringify(masterTuks));
         }
-        if (Array.isArray(data.masterAsesors) && data.masterAsesors.length > 0) {
+        if (Array.isArray(data.masterAsesors)) {
           masterAsesors = data.masterAsesors;
           localStorage.setItem(MASTER_ASESOR_KEY, JSON.stringify(masterAsesors));
         }
@@ -1501,7 +1535,7 @@
         updateCloudStatusIndicators();
         refreshAllViews();
         if (manualNotify) {
-          showToast(`Berhasil menarik ${records.length} data asesi dari Google Sheets (${year}).`, 'success');
+          showToast(`Berhasil menarik ${records.length} data dari Google Sheets (${year}).`, 'success');
         }
       } catch (err) {
         if (manualNotify) showToast(`Gagal Pull Google Sheets: ${err.message}`, 'error');
@@ -1940,8 +1974,7 @@
       }
 
       let added = 0;
-      let rejectedSameSkema = 0;
-      let gantiSkemaCount = 0;
+      let multiUjkCount = 0;
 
       rawLines.forEach((line) => {
         const parts = line.split(/\t|,|;/).map((p) => p.trim()).filter(Boolean);
@@ -1961,12 +1994,8 @@
         }
 
         const conflict = findDuplicateConflict(nik, nama_skema);
-        if (conflict && conflict.type === 'SAME_SKEMA') {
-          rejectedSameSkema++;
-          return;
-        }
-        if (conflict && conflict.type === 'DIFF_SKEMA') {
-          gantiSkemaCount++;
+        if (conflict) {
+          multiUjkCount++;
         }
 
         records.unshift({
@@ -1990,9 +2019,8 @@
       refreshAllViews();
 
       let msg = `${added} asesi berhasil disimpan.`;
-      if (gantiSkemaCount > 0) msg += ` (${gantiSkemaCount} masuk rekap UJK Ganti Skema).`;
-      if (rejectedSameSkema > 0) msg += ` (${rejectedSameSkema} ditolak karena NIK & skema sama).`;
-      showToast(msg, rejectedSameSkema > 0 && added === 0 ? 'error' : 'success');
+      if (multiUjkCount > 0) msg += ` (${multiUjkCount} tercatat di rekap UJK Ganti Skema / UJK Ulang).`;
+      showToast(msg, 'success');
     }
 
     function formatMonthId(ym) {
@@ -2171,7 +2199,8 @@
       const total = filteredRecords.length;
       const kCount = filteredRecords.filter((r) => (r.hasil || 'K') === 'K').length;
       const bkCount = filteredRecords.filter((r) => r.hasil === 'BK').length;
-      const emptyBlangko = filteredRecords.filter((r) => !String(r.nomor_blangko || '').trim()).length;
+      const thCount = filteredRecords.filter((r) => r.hasil === 'TH').length;
+      const emptyBlangko = filteredRecords.filter((r) => !String(r.nomor_blangko || '').trim() && (r.hasil || 'K') === 'K').length;
       const pct = total > 0 ? Math.round((kCount / total) * 100) : 0;
 
       document.getElementById('kpiTotalJadwal').textContent = scheduleKeys.size;
@@ -2180,7 +2209,7 @@
       document.getElementById('kpiKompeten').textContent = kCount;
       document.getElementById('kpiPersenK').textContent = `${pct}% kelulusan`;
       document.getElementById('kpiBlangkoKosong').textContent = emptyBlangko;
-      document.getElementById('kpiBelumKompetenInfo').textContent = `${bkCount} Belum Kompeten (BK)`;
+      document.getElementById('kpiBelumKompetenInfo').textContent = `${bkCount} BK • ${thCount} Tidak Hadir (TH)`;
     }
 
     function toggleChartsVisibility() {
@@ -2205,8 +2234,10 @@
       filteredRecords.forEach((r) => {
         const cleanDate = normalizeExcelDate(r.tgl_uji);
         const ym = cleanDate.slice(0, 7) || 'Lainnya';
-        if (!monthMap.has(ym)) monthMap.set(ym, { k: 0, bk: 0 });
-        if ((r.hasil || 'K') === 'BK') monthMap.get(ym).bk++;
+        if (!monthMap.has(ym)) monthMap.set(ym, { k: 0, bk: 0, th: 0 });
+        const h = (r.hasil || 'K').toUpperCase();
+        if (h === 'BK') monthMap.get(ym).bk++;
+        else if (h === 'TH') monthMap.get(ym).th++;
         else monthMap.get(ym).k++;
 
         const sk = r.nama_skema || 'Lainnya';
@@ -2226,7 +2257,8 @@
             labels: sortedMonths.map(formatMonthId),
             datasets: [
               { label: 'Kompeten (K)', data: sortedMonths.map((m) => monthMap.get(m).k), backgroundColor: '#10b981', borderRadius: 6 },
-              { label: 'Belum Kompeten (BK)', data: sortedMonths.map((m) => monthMap.get(m).bk), backgroundColor: '#f43f5e', borderRadius: 6 }
+              { label: 'Belum Kompeten (BK)', data: sortedMonths.map((m) => monthMap.get(m).bk), backgroundColor: '#f43f5e', borderRadius: 6 },
+              { label: 'Tidak Hadir (TH)', data: sortedMonths.map((m) => monthMap.get(m).th), backgroundColor: '#f59e0b', borderRadius: 6 }
             ]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } }
@@ -2303,10 +2335,12 @@
       const byAsesor = new Map();
       scoped.forEach((r) => {
         const name = r.nama_asesor || 'Belum Ditentukan';
-        if (!byAsesor.has(name)) byAsesor.set(name, { total: 0, k: 0, bk: 0, tuks: new Set() });
+        if (!byAsesor.has(name)) byAsesor.set(name, { total: 0, k: 0, bk: 0, th: 0, tuks: new Set() });
         const item = byAsesor.get(name);
         item.total++;
-        if ((r.hasil || 'K') === 'BK') item.bk++;
+        const h = (r.hasil || 'K').toUpperCase();
+        if (h === 'BK') item.bk++;
+        else if (h === 'TH') item.th++;
         else item.k++;
         if (r.tuk) item.tuks.add(r.tuk);
       });
@@ -2328,6 +2362,7 @@
               <th class="px-3.5 py-2.5 border-b text-center">Jumlah TUK</th>
               <th class="px-3.5 py-2.5 border-b text-center">Kompeten (K)</th>
               <th class="px-3.5 py-2.5 border-b text-center">BK</th>
+              <th class="px-3.5 py-2.5 border-b text-center">TH</th>
               <th class="px-3.5 py-2.5 border-b text-right">Total Asesi</th>
             </tr>
           </thead>
@@ -2339,6 +2374,7 @@
                 <td class="px-3.5 py-2 text-center">${st.tuks.size}</td>
                 <td class="px-3.5 py-2 text-center font-bold text-emerald-600">${st.k}</td>
                 <td class="px-3.5 py-2 text-center font-bold text-rose-600">${st.bk}</td>
+                <td class="px-3.5 py-2 text-center font-bold text-amber-600">${st.th}</td>
                 <td class="px-3.5 py-2 text-right font-extrabold text-indigo-700">${st.total}</td>
               </tr>`).join('')}
           </tbody>
@@ -2521,7 +2557,7 @@
                 <th class="px-4 py-3.5 whitespace-nowrap">Tanggal Uji</th>
                 <th class="px-4 py-3.5">Lokasi TUK &amp; Status</th>
                 <th class="px-4 py-3.5">Skema &amp; Asesor Bertugas</th>
-                <th class="px-4 py-3.5">Progres Peserta (K / BK)</th>
+                <th class="px-4 py-3.5">Progres Peserta (K / BK / TH)</th>
                 <th class="px-4 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
@@ -2530,8 +2566,11 @@
                 const total = g.items.length;
                 const kCount = g.items.filter((i) => (i.hasil || 'K') === 'K').length;
                 const bkCount = g.items.filter((i) => i.hasil === 'BK').length;
-                const emptyBlk = g.items.filter((i) => !String(i.nomor_blangko || '').trim()).length;
+                const thCount = g.items.filter((i) => i.hasil === 'TH').length;
+                const emptyBlk = g.items.filter((i) => !String(i.nomor_blangko || '').trim() && (i.hasil || 'K') === 'K').length;
                 const kPct = total > 0 ? Math.round((kCount / total) * 100) : 0;
+                const bkPct = total > 0 ? Math.round((bkCount / total) * 100) : 0;
+                const thPct = Math.max(0, 100 - kPct - bkPct);
                 const skemaArr = Array.from(g.skemas);
                 const asesorArr = Array.from(g.asesors);
 
@@ -2575,7 +2614,13 @@
                           <strong class="text-emerald-600">${kCount} K</strong>
                           <span class="text-slate-300 mx-0.5">/</span>
                           <strong class="text-rose-600">${bkCount} BK</strong>
+                          ${thCount > 0 ? `<span class="text-slate-300 mx-0.5">/</span><strong class="text-amber-600">${thCount} TH</strong>` : ''}
                         </span>
+                      </div>
+                      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div style="width: ${kPct}%" class="bg-emerald-500 h-full transition-all duration-300"></div>
+                        <div style="width: ${bkPct}%" class="bg-rose-400 h-full transition-all duration-300"></div>
+                        <div style="width: ${thPct}%" class="bg-amber-400 h-full transition-all duration-300"></div>
                       </div>
                       <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex">
                         <div style="width: ${kPct}%" class="bg-emerald-500 h-full transition-all duration-300"></div>
@@ -2624,6 +2669,7 @@
                 <th class="px-4 py-3.5 text-center">Jumlah TUK</th>
                 <th class="px-4 py-3.5 text-center">Kompeten (K)</th>
                 <th class="px-4 py-3.5 text-center">Belum Kompeten (BK)</th>
+                <th class="px-4 py-3.5 text-center">Tidak Hadir (TH)</th>
                 <th class="px-4 py-3.5 text-center">Total Asesi</th>
                 <th class="px-4 py-3.5 text-right">Backup Excel</th>
               </tr>
@@ -2633,6 +2679,7 @@
                 const tuks = new Set(items.map((i) => i.tuk).filter(Boolean));
                 const kCount = items.filter((i) => (i.hasil || 'K') === 'K').length;
                 const bkCount = items.filter((i) => i.hasil === 'BK').length;
+                const thCount = items.filter((i) => i.hasil === 'TH').length;
                 return `
                   <tr class="hover:bg-indigo-50/35 transition-colors">
                     <td class="px-4 py-3.5 text-center font-bold text-slate-400">${idx + 1}</td>
@@ -2640,6 +2687,7 @@
                     <td class="px-4 py-3.5 text-center"><span class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">${tuks.size} TUK</span></td>
                     <td class="px-4 py-3.5 text-center font-bold text-emerald-600">${kCount}</td>
                     <td class="px-4 py-3.5 text-center font-bold text-rose-600">${bkCount}</td>
+                    <td class="px-4 py-3.5 text-center font-bold text-amber-600">${thCount}</td>
                     <td class="px-4 py-3.5 text-center font-extrabold text-slate-900 text-[13px]">${items.length} Asesi</td>
                     <td class="px-4 py-3.5 text-right whitespace-nowrap">
                       <button type="button" onclick="exportMonthlyBackupExcel('${escapeHtml(ym)}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1.5 transition" title="Unduh backup Excel data asesi bulan ${escapeHtml(formatMonthId(ym))}">
@@ -2697,7 +2745,17 @@
           <tbody class="divide-y divide-slate-100 bg-white">
             ${paged.map((r, idx) => {
               const isDup = duplicateRecordIds.has(r.id);
-              const isKompeten = (r.hasil || 'K') === 'K';
+              const hasilVal = (r.hasil || 'K').toUpperCase();
+              const statusBadgeClass = hasilVal === 'K'
+                ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'
+                : hasilVal === 'BK'
+                  ? 'bg-rose-100 hover:bg-rose-200 text-rose-800'
+                  : 'bg-amber-100 hover:bg-amber-200 text-amber-800';
+              const statusDotClass = hasilVal === 'K'
+                ? 'bg-emerald-600'
+                : hasilVal === 'BK'
+                  ? 'bg-rose-600'
+                  : 'bg-amber-600';
               return `
                 <tr class="group ${isDup ? 'bg-rose-50/70' : 'hover:bg-indigo-50/35'} transition-colors">
                   <td class="px-3.5 py-3 text-center font-bold text-slate-400 group-hover:text-indigo-600">
@@ -2743,9 +2801,9 @@
                     </div>
                   </td>
                   <td class="px-3.5 py-3 text-center">
-                    <button type="button" onclick="quickToggleAsesiHasil('${r.id}')" title="Klik untuk mengganti status K / BK" class="px-2.5 py-1 rounded-full font-extrabold text-[11px] inline-flex items-center gap-1 transition cursor-pointer ${isKompeten ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800' : 'bg-rose-100 hover:bg-rose-200 text-rose-800'}">
-                      <span class="w-1.5 h-1.5 rounded-full ${isKompeten ? 'bg-emerald-600' : 'bg-rose-600'}"></span>
-                      <span>${isKompeten ? 'K' : 'BK'}</span>
+                    <button type="button" onclick="quickToggleAsesiHasil('${r.id}')" title="Klik untuk mengganti status K / BK / TH (Tidak Hadir)" class="px-2.5 py-1 rounded-full font-extrabold text-[11px] inline-flex items-center gap-1 transition cursor-pointer ${statusBadgeClass}">
+                      <span class="w-1.5 h-1.5 rounded-full ${statusDotClass}"></span>
+                      <span>${escapeHtml(hasilVal)}</span>
                     </button>
                   </td>
                   <td class="px-3.5 py-3 text-right whitespace-nowrap">
@@ -2794,10 +2852,13 @@
     function quickToggleAsesiHasil(id) {
       const idx = records.findIndex((r) => r.id === id);
       if (idx === -1) return;
-      records[idx].hasil = (records[idx].hasil || 'K') === 'K' ? 'BK' : 'K';
+      const cur = (records[idx].hasil || 'K').toUpperCase();
+      const next = cur === 'K' ? 'BK' : (cur === 'BK' ? 'TH' : 'K');
+      records[idx].hasil = next;
       saveRecords();
       refreshAllViews();
-      showToast(`Status ${records[idx].nama} diubah menjadi ${records[idx].hasil}.`, 'info');
+      const labelMap = { K: 'Kompeten (K)', BK: 'Belum Kompeten (BK)', TH: 'Tidak Hadir (TH)' };
+      showToast(`Status ${records[idx].nama} diubah menjadi ${labelMap[next] || next}.`, 'info');
     }
 
     function quickUpdateInlineField(id, field, rawValue) {
@@ -2880,12 +2941,13 @@
 
       const multiSkemaList = [];
       byNik.forEach((list, nik) => {
-        const distinctSkemas = new Set(list.map((i) => normalizeSkemaKey(i.nama_skema)));
-        if (distinctSkemas.size > 1) {
+        if (list.length > 1) {
+          const distinctSkemas = new Set(list.map((i) => normalizeSkemaKey(i.nama_skema)));
           const sorted = [...list].sort((a, b) => (a.tgl_uji || '').localeCompare(b.tgl_uji || ''));
           multiSkemaList.push({
             nik,
             nama: sorted[sorted.length - 1].nama,
+            kategori: distinctSkemas.size > 1 ? 'Ganti Skema' : 'UJK Ulang',
             history: sorted
           });
         }
@@ -2896,7 +2958,7 @@
       if (!container) return;
 
       if (multiSkemaList.length === 0) {
-        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada peserta dengan NIK sama yang mengikuti skema berbeda.</div>';
+        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Belum ada peserta dengan NIK sama yang mengikuti UJK Ganti Skema atau UJK Ulang.</div>';
         return;
       }
 
@@ -2906,8 +2968,8 @@
             <tr>
               <th class="px-3.5 py-2.5 border-b">No</th>
               <th class="px-3.5 py-2.5 border-b">NIK &amp; Nama Peserta</th>
-              <th class="px-3.5 py-2.5 border-b">Riwayat &amp; Perpindahan Skema Kompetensi</th>
-              <th class="px-3.5 py-2.5 border-b text-center">Total Skema</th>
+              <th class="px-3.5 py-2.5 border-b">Riwayat Ganti Skema / UJK Ulang</th>
+              <th class="px-3.5 py-2.5 border-b text-center">Total UJK</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -2917,6 +2979,7 @@
                 <td class="px-3.5 py-2.5">
                   <div class="font-bold text-slate-900">${escapeHtml(formatAsesiTitleCase(item.nama))}</div>
                   <div class="font-mono text-[11px] text-slate-500">${escapeHtml(item.nik)}</div>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${item.kategori === 'Ganti Skema' ? 'bg-fuchsia-100 text-fuchsia-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(item.kategori)}</span>
                 </td>
                 <td class="px-3.5 py-2.5 space-y-1">
                   ${item.history.map((h, i) => `
@@ -2926,7 +2989,7 @@
                     <span class="text-slate-400">&bull;</span>
                     <span>${escapeHtml(h.tuk)}</span>
                     <span class="text-slate-400">(${escapeHtml(formatDisplayDate(h.tgl_uji))})</span>
-                    <span class="px-1.5 py-0.5 rounded font-bold ${(h.hasil || 'K') === 'K' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(h.hasil || 'K')}</span>
+                    <span class="px-1.5 py-0.5 rounded font-bold ${(h.hasil || 'K') === 'K' ? 'bg-emerald-100 text-emerald-700' : (h.hasil === 'BK' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${escapeHtml(h.hasil || 'K')}</span>
                   </div>`).join('')}
               </td>
                 <td class="px-3.5 py-2.5 text-center font-extrabold text-fuchsia-700">${item.history.length}x</td>
@@ -2973,12 +3036,6 @@
       const tgl_sk = document.getElementById('editAsesiTglSk').value;
       const hasil = document.getElementById('editAsesiHasil').value;
       const nama_skema = detectSkemaFromSertifikat(nomor_sertifikat, rawSkema);
-
-      const conflict = findDuplicateConflict(nik, nama_skema, id);
-      if (conflict && conflict.type === 'SAME_SKEMA') {
-        showToast('Perubahan ditolak: NIK tersebut sudah terdaftar pada skema yang sama.', 'error');
-        return;
-      }
 
       records[idx] = {
         ...records[idx],
@@ -3243,33 +3300,64 @@
       if (typeof XLSX === 'undefined') return;
       const ws = XLSX.utils.json_to_sheet([
         {
+          NO: 1,
+          'NAMA LENGKAP': 'Suharti',
           NIK: '3212106101850003',
-          NAMA: 'Suharti',
-          NAMA_SKEMA: 'Babysitter 1',
-          NOMOR_BLANGKO: '',
-          NOMOR_SERTIFIKAT: '',
-          NAMA_ASESOR: 'Sopwan Nulhakim',
+          SKEMA: 'Babysitter 1',
+          'NO BLANGKO': '',
+          'NO SERTIFIKAT': '',
           TUK: 'BLKLN Disnakerin Cilacap',
-          TGL_UJI: '01/12/2026',
-          TGL_SK: '',
+          'NAMA ASESOR': 'Sopwan Nulhakim',
+          'TGL UJI': '27/11/2026',
+          'TGL SK': '',
           HASIL: 'K'
         },
         {
+          NO: 2,
+          'NAMA LENGKAP': 'Fitriyanah',
           NIK: '3301175105930001',
-          NAMA: 'Fitriyanah',
-          NAMA_SKEMA: 'Housekeeper',
-          NOMOR_BLANGKO: '',
-          NOMOR_SERTIFIKAT: '',
-          NAMA_ASESOR: 'Siti Fitriani',
+          SKEMA: 'Housekeeper',
+          'NO BLANGKO': '',
+          'NO SERTIFIKAT': '',
           TUK: 'BLKLN Disnakerin Cilacap',
-          TGL_UJI: '01/12/2026',
-          TGL_SK: '',
+          'NAMA ASESOR': 'Siti Fitriani',
+          'TGL UJI': '27/11/2026',
+          'TGL SK': '',
           HASIL: 'K'
         }
       ]);
+      ws['!cols'] = [
+        { wch: 5 },
+        { wch: 28 },
+        { wch: 20 },
+        { wch: 18 },
+        { wch: 16 },
+        { wch: 22 },
+        { wch: 28 },
+        { wch: 24 },
+        { wch: 14 },
+        { wch: 14 },
+        { wch: 10 }
+      ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Data_UJK');
       XLSX.writeFile(wb, 'Template_Import_Asesi_UJK_LSP_PDRKI.xlsx');
+    }
+
+    function getRowColVal(row, aliases) {
+      if (!row || typeof row !== 'object') return '';
+      const keys = Object.keys(row);
+      for (const alias of aliases) {
+        if (row[alias] !== undefined && row[alias] !== null && String(row[alias]).trim() !== '') {
+          return row[alias];
+        }
+        const normAlias = alias.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const foundKey = keys.find((k) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === normAlias);
+        if (foundKey && row[foundKey] !== undefined && row[foundKey] !== null && String(row[foundKey]).trim() !== '') {
+          return row[foundKey];
+        }
+      }
+      return '';
     }
 
     function handleImportExcel(event) {
@@ -3282,38 +3370,44 @@
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: true });
           let added = 0;
-          let rejected = 0;
-          let gantiSkema = 0;
+          let multiUjk = 0;
 
           rows.forEach((row) => {
-            const nik = String(row.NIK ?? row.nik ?? '').trim();
-            const nama = formatAsesiTitleCase(row.NAMA ?? row.NAMA_ASESI ?? row.nama ?? '');
+            const rawNama = getRowColVal(row, ['NAMA LENGKAP', 'NAMA_LENGKAP', 'NAMA', 'NAMA_ASESI', 'NAMA ASESI', 'nama']);
+            const nama = formatAsesiTitleCase(rawNama);
             if (!nama) return;
-            const noSert = String(row.NOMOR_SERTIFIKAT ?? row.NO_SERTIFIKAT ?? row.nomor_sertifikat ?? '').trim();
-            const rawSkema = String(row.NAMA_SKEMA ?? row.SKEMA ?? row.nama_skema ?? '').trim();
+
+            const nik = String(getRowColVal(row, ['NIK', 'NO NIK', 'nik'])).trim();
+            const noBlangko = String(getRowColVal(row, ['NO BLANGKO', 'NOMOR_BLANGKO', 'NO_BLANGKO', 'BLANGKO', 'nomor_blangko'])).trim();
+            const noSert = String(getRowColVal(row, ['NO SERTIFIKAT', 'NOMOR_SERTIFIKAT', 'NO_SERTIFIKAT', 'SERTIFIKAT', 'nomor_sertifikat'])).trim();
+            const rawSkema = String(getRowColVal(row, ['SKEMA', 'NAMA_SKEMA', 'NAMA SKEMA', 'SKEMA SERTIFIKASI', 'nama_skema'])).trim();
             const skema = detectSkemaFromSertifikat(noSert, rawSkema || 'Housekeeper');
+            const namaAsesor = String(getRowColVal(row, ['NAMA ASESOR', 'NAMA_ASESOR', 'ASESOR', 'nama_asesor'])).trim();
+            const tuk = String(getRowColVal(row, ['TUK', 'NAMA TUK', 'LOKASI TUK', 'tuk'])).trim();
+            const tglUji = normalizeExcelDate(getRowColVal(row, ['TGL UJI', 'TGL_UJI', 'TANGGAL UJI', 'TANGGAL_UJI', 'tgl_uji']));
+            const tglSk = normalizeExcelDate(getRowColVal(row, ['TGL SK', 'TGL_SK', 'TANGGAL SK', 'TANGGAL_SK', 'tgl_sk']));
 
             const conflict = findDuplicateConflict(nik, skema);
-            if (conflict && conflict.type === 'SAME_SKEMA') {
-              rejected++;
-              return;
-            }
-            if (conflict && conflict.type === 'DIFF_SKEMA') gantiSkema++;
+            if (conflict) multiUjk++;
 
-            const rawHasil = String(row.HASIL ?? row.hasil ?? 'K').trim().toUpperCase();
-            const hasilFinal = (rawHasil === 'BK' || rawHasil === 'BELUM KOMPETEN') ? 'BK' : 'K';
+            const rawHasil = String(getRowColVal(row, ['HASIL', 'STATUS', 'KETERANGAN', 'hasil']) || 'K').trim().toUpperCase();
+            const hasilFinal = (rawHasil === 'BK' || rawHasil === 'BELUM KOMPETEN')
+              ? 'BK'
+              : (rawHasil === 'TH' || rawHasil === 'TIDAK HADIR')
+                ? 'TH'
+                : 'K';
 
             records.unshift({
               id: generateId('rec'),
               nik,
               nama,
               nama_skema: skema,
-              nomor_blangko: String(row.NOMOR_BLANGKO ?? row.NO_BLANGKO ?? row.nomor_blangko ?? '').trim(),
+              nomor_blangko: noBlangko,
               nomor_sertifikat: noSert,
-              nama_asesor: String(row.NAMA_ASESOR ?? row.nama_asesor ?? '').trim(),
-              tuk: String(row.TUK ?? row.tuk ?? '').trim(),
-              tgl_uji: normalizeExcelDate(row.TGL_UJI ?? row.tgl_uji ?? ''),
-              tgl_sk: normalizeExcelDate(row.TGL_SK ?? row.tgl_sk ?? ''),
+              nama_asesor: namaAsesor,
+              tuk,
+              tgl_uji: tglUji,
+              tgl_sk: tglSk,
               hasil: hasilFinal
             });
             added++;
@@ -3321,7 +3415,7 @@
 
           saveRecords();
           refreshAllViews();
-          showToast(`Import selesai: ${added} masuk, ${gantiSkema} ganti skema, ${rejected} ditolak (NIK & skema sama).`, 'success');
+          showToast(`Import selesai: ${added} asesi masuk${multiUjk > 0 ? ` (${multiUjk} tercatat di UJK Ganti Skema / UJK Ulang)` : ''}.`, 'success');
         } catch (err) {
           showToast('Gagal membaca file Excel: ' + err.message, 'error');
         }
@@ -3414,16 +3508,16 @@
       if (typeof XLSX === 'undefined') return;
       const ws = XLSX.utils.json_to_sheet(filteredRecords.map((r, i) => ({
         NO: i + 1,
-        NIK: r.nik,
-        NAMA: formatAsesiTitleCase(r.nama),
-        NAMA_SKEMA: r.nama_skema,
-        NOMOR_BLANGKO: r.nomor_blangko,
-        NOMOR_SERTIFIKAT: r.nomor_sertifikat,
-        NAMA_ASESOR: r.nama_asesor,
-        TUK: r.tuk,
-        TGL_UJI: formatDisplayDate(r.tgl_uji),
-        TGL_SK: r.tgl_sk ? formatDisplayDate(r.tgl_sk) : '',
-        HASIL: r.hasil
+        'NAMA LENGKAP': formatAsesiTitleCase(r.nama),
+        NIK: String(r.nik || ''),
+        SKEMA: r.nama_skema || '',
+        'NO BLANGKO': r.nomor_blangko || '',
+        'NO SERTIFIKAT': r.nomor_sertifikat || '',
+        TUK: r.tuk || '',
+        'NAMA ASESOR': r.nama_asesor || '',
+        'TGL UJI': formatDisplayDate(r.tgl_uji),
+        'TGL SK': r.tgl_sk ? formatDisplayDate(r.tgl_sk) : '',
+        HASIL: r.hasil || 'K'
       })));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Rekap_UJK');
@@ -3441,16 +3535,17 @@
         return;
       }
 
-      const mapRowForBackup = (r) => ({
+      const mapRowForBackup = (r, idx) => ({
+        NO: idx + 1,
+        'NAMA LENGKAP': formatAsesiTitleCase(r.nama),
         NIK: String(r.nik || ''),
-        NAMA: formatAsesiTitleCase(r.nama),
-        NAMA_SKEMA: r.nama_skema || '',
-        NOMOR_BLANGKO: r.nomor_blangko || '',
-        NOMOR_SERTIFIKAT: r.nomor_sertifikat || '',
-        NAMA_ASESOR: r.nama_asesor || '',
+        SKEMA: r.nama_skema || '',
+        'NO BLANGKO': r.nomor_blangko || '',
+        'NO SERTIFIKAT': r.nomor_sertifikat || '',
         TUK: r.tuk || '',
-        TGL_UJI: formatDisplayDate(r.tgl_uji),
-        TGL_SK: r.tgl_sk ? formatDisplayDate(r.tgl_sk) : '',
+        'NAMA ASESOR': r.nama_asesor || '',
+        'TGL UJI': formatDisplayDate(r.tgl_uji),
+        'TGL SK': r.tgl_sk ? formatDisplayDate(r.tgl_sk) : '',
         HASIL: r.hasil || 'K'
       });
 
@@ -3477,6 +3572,7 @@
         const items = byMonth.get(ym);
         const kCount = items.filter((i) => (i.hasil || 'K') === 'K').length;
         const bkCount = items.filter((i) => i.hasil === 'BK').length;
+        const thCount = items.filter((i) => i.hasil === 'TH').length;
         const tuks = new Set(items.map((i) => i.tuk).filter(Boolean)).size;
         return {
           NO: idx + 1,
@@ -3484,6 +3580,7 @@
           JUMLAH_TUK: tuks,
           KOMPETEN_K: kCount,
           BELUM_KOMPETEN_BK: bkCount,
+          TIDAK_HADIR_TH: thCount,
           TOTAL_ASESI: items.length
         };
       });
@@ -3514,11 +3611,13 @@
       const rows = [];
       let no = 1;
       byNik.forEach((list, nik) => {
-        const distinctSkemas = new Set(list.map((i) => normalizeSkemaKey(i.nama_skema)));
-        if (distinctSkemas.size > 1) {
+        if (list.length > 1) {
+          const distinctSkemas = new Set(list.map((i) => normalizeSkemaKey(i.nama_skema)));
+          const kategori = distinctSkemas.size > 1 ? 'Ganti Skema' : 'UJK Ulang';
           list.forEach((h) => {
             rows.push({
               NO: no++,
+              KATEGORI: kategori,
               NIK: nik,
               NAMA: formatAsesiTitleCase(h.nama),
               NAMA_SKEMA: h.nama_skema,
@@ -3586,6 +3685,7 @@
       const { semLabel, list } = getBnspSemesterScopedRecords();
       const kCount = list.filter((i) => (i.hasil || 'K') === 'K').length;
       const bkCount = list.filter((i) => i.hasil === 'BK').length;
+      const thCount = list.filter((i) => i.hasil === 'TH').length;
       const skemaCount = new Set(list.map((i) => i.nama_skema).filter(Boolean)).size;
       const tukCount = new Set(list.map((i) => i.tuk).filter(Boolean)).size;
       const asrCount = new Set(list.map((i) => i.nama_asesor).filter(Boolean)).size;
@@ -3594,7 +3694,7 @@
       const statsLine = document.getElementById('bnspPreviewStatsLine');
       if (badge) badge.textContent = `${list.length} Peserta`;
       if (statsLine) {
-        statsLine.textContent = `${semLabel}: ${kCount} Kompeten (K), ${bkCount} Belum Kompeten (BK) • ${skemaCount} Skema • ${tukCount} TUK • ${asrCount} Asesor.`;
+        statsLine.textContent = `${semLabel}: ${kCount} Kompeten (K), ${bkCount} BK, ${thCount} Tidak Hadir (TH) • ${skemaCount} Skema • ${tukCount} TUK • ${asrCount} Asesor.`;
       }
     }
 
@@ -3605,33 +3705,37 @@
       const byBulan = new Map();
 
       list.forEach((r) => {
-        const isK = (r.hasil || 'K') === 'K';
+        const h = (r.hasil || 'K').toUpperCase();
+        const isK = h === 'K';
+        const isBk = h === 'BK';
+        const isTh = h === 'TH';
+
         const sk = r.nama_skema || 'Lainnya';
-        if (!bySkema.has(sk)) bySkema.set(sk, { k: 0, bk: 0, total: 0, sertTerbit: 0 });
+        if (!bySkema.has(sk)) bySkema.set(sk, { k: 0, bk: 0, th: 0, total: 0, sertTerbit: 0 });
         const sObj = bySkema.get(sk);
         sObj.total++;
-        if (isK) sObj.k++; else sObj.bk++;
+        if (isK) sObj.k++; else if (isBk) sObj.bk++; else if (isTh) sObj.th++;
         if (String(r.nomor_sertifikat || '').trim()) sObj.sertTerbit++;
 
         const tuk = r.tuk || 'Belum Ditentukan';
-        if (!byTuk.has(tuk)) byTuk.set(tuk, { k: 0, bk: 0, total: 0, jadwalSet: new Set() });
+        if (!byTuk.has(tuk)) byTuk.set(tuk, { k: 0, bk: 0, th: 0, total: 0, jadwalSet: new Set() });
         const tObj = byTuk.get(tuk);
         tObj.total++;
-        if (isK) tObj.k++; else tObj.bk++;
+        if (isK) tObj.k++; else if (isBk) tObj.bk++; else if (isTh) tObj.th++;
         tObj.jadwalSet.add(normalizeExcelDate(r.tgl_uji));
 
         const asr = r.nama_asesor || 'Belum Ditentukan';
-        if (!byAsesor.has(asr)) byAsesor.set(asr, { k: 0, bk: 0, total: 0, tukSet: new Set() });
+        if (!byAsesor.has(asr)) byAsesor.set(asr, { k: 0, bk: 0, th: 0, total: 0, tukSet: new Set() });
         const aObj = byAsesor.get(asr);
         aObj.total++;
-        if (isK) aObj.k++; else aObj.bk++;
+        if (isK) aObj.k++; else if (isBk) aObj.bk++; else if (isTh) aObj.th++;
         if (r.tuk) aObj.tukSet.add(r.tuk);
 
         const ym = normalizeExcelDate(r.tgl_uji).slice(0, 7) || 'Lainnya';
-        if (!byBulan.has(ym)) byBulan.set(ym, { k: 0, bk: 0, total: 0, tukSet: new Set() });
+        if (!byBulan.has(ym)) byBulan.set(ym, { k: 0, bk: 0, th: 0, total: 0, tukSet: new Set() });
         const bObj = byBulan.get(ym);
         bObj.total++;
-        if (isK) bObj.k++; else bObj.bk++;
+        if (isK) bObj.k++; else if (isBk) bObj.bk++; else if (isTh) bObj.th++;
         if (r.tuk) bObj.tukSet.add(r.tuk);
       });
 
@@ -3654,6 +3758,7 @@
         SKEMA_SERTIFIKASI: sk,
         KOMPETEN_K: st.k,
         BELUM_KOMPETEN_BK: st.bk,
+        TIDAK_HADIR_TH: st.th,
         TOTAL_PESERTA: st.total,
         SERTIFIKAT_TERBIT: st.sertTerbit
       }));
@@ -3665,6 +3770,7 @@
         FREKUENSI_UJK: st.jadwalSet.size,
         KOMPETEN_K: st.k,
         BELUM_KOMPETEN_BK: st.bk,
+        TIDAK_HADIR_TH: st.th,
         TOTAL_PESERTA: st.total
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tukRows), '2_Rekap_Per_TUK');
@@ -3677,6 +3783,7 @@
           JUMLAH_TUK: st.tukSet.size,
           KOMPETEN_K: st.k,
           BELUM_KOMPETEN_BK: st.bk,
+          TIDAK_HADIR_TH: st.th,
           TOTAL_ASESI_DIUJI: st.total
         }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(asrRows), '3_Rekap_Kinerja_Asesor');
