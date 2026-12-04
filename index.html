@@ -683,6 +683,36 @@
             <!-- CARD 2C: REKAP HISTORI DATA DITOLAK SISTEM (NIK & SKEMA SAMA) -->
             <section id="sectionRejectedLog" class="hidden bg-white rounded-2xl border-t-4 border-t-[#F29315] border border-slate-200/90 shadow-2xs p-5 space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-[#F29315]/15 text-[#F29315] flex items-center justify-center shrink-0">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-extrabold text-[#4D4D4D] flex items-center gap-2">
+                      <span>Histori Data Asesi Ditolak Sistem (NIK &amp; Skema Sama)</span>
+                      <span id="badgeRejectedCount" class="px-2.5 py-0.5 rounded-full bg-[#F29315]/15 text-[#D97E0B] text-[11px] font-bold">0 Ditolak</span>
+                    </h2>
+                    <p class="text-[11px] text-[#4D4D4D]/70 mt-0.5">Rekap otomatis data ganda yang dicegah saat input manual, import Excel, maupun edit data</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="searchRejectedInput" type="text" placeholder="Cari NIK / Nama / Skema..." onkeyup="renderRejectedLogSection()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs" />
+                  <button type="button" onclick="exportRejectedLogsExcel()" class="px-3 py-1.5 rounded-xl bg-[#2E8B37]/10 hover:bg-[#2E8B37]/20 text-[#2E8B37] border border-[#2E8B37]/30 text-xs font-bold inline-flex items-center gap-1 transition">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    <span>Export Excel</span>
+                  </button>
+                  <button type="button" onclick="clearAllRejectedLogs()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Bersihkan Log</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="rejectedSummaryBar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+
+              <div id="rejectedLogTableContainer" class="overflow-x-auto rounded-xl border border-slate-200"></div>
+            </section>
+
             <!-- CARD 3: MASTER DATA TUK, ASESOR & SKEMA KOMPETENSI -->
             <section id="sectionMasterData" class="hidden space-y-5">
               <!-- MASTER DATA SKEMA SERTIFIKASI -->
