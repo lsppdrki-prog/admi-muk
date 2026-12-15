@@ -1580,12 +1580,153 @@
       }
     }
 
-    function loadAllDataFromStorage() {
+    const IDB_NAME = 'sip_lsp_pdrki_idb_v1';
+    const IDB_VERSION = 1;
+    const IDB_STORE_RECORDS = 'records';
+
+    const SipLspIDB = (() => {
+      let dbPromise = null;
+
+      function isSupported() {
+        return typeof window !== 'undefined' && 'indexedDB' in window;
+      }
+
+      function openDb() {
+        if (!isSupported()) return Promise.reject(new Error('IndexedDB tidak didukung browser.'));
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE_RECORDS)) {
+              const store = db.createObjectStore(IDB_STORE_RECORDS, { keyPath: 'id' });
+              store.createIndex('nik', 'nik', { unique: false });
+              store.createIndex('tgl_uji', 'tgl_uji', { unique: false });
+              store.createIndex('tuk', 'tuk', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => {
+            dbPromise = null;
+            reject(req.error || new Error('Gagal membuka IndexedDB.'));
+          };
+        });
+        return dbPromise;
+      }
+
+      async function getAllRecords() {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE_RECORDS, 'readonly');
+          const store = tx.objectStore(IDB_STORE_RECORDS);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function replaceAllRecords(list) {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE_RECORDS, 'readwrite');
+          const store = tx.objectStore(IDB_STORE_RECORDS);
+          store.clear();
+          if (Array.isArray(list)) {
+            for (let i = 0; i < list.length; i++) {
+              const item = list[i];
+              if (item && item.id) store.put(item);
+            }
+          }
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error || new Error('Transaksi IndexedDB dibatalkan.'));
+        });
+      }
+
+      async function putRecord(rec) {
+        if (!rec || !rec.id) return false;
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE_RECORDS, 'readwrite');
+          tx.objectStore(IDB_STORE_RECORDS).put(rec);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function deleteRecord(id) {
+        if (!id) return false;
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE_RECORDS, 'readwrite');
+          tx.objectStore(IDB_STORE_RECORDS).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      return { isSupported, openDb, getAllRecords, replaceAllRecords, putRecord, deleteRecord };
+    })();
+
+    let idbWriteQueue = Promise.resolve();
+    function queueIdbOperation(taskFn) {
+      idbWriteQueue = idbWriteQueue
+        .then(() => taskFn())
+        .catch((err) => {
+          console.error('IndexedDB write error:', err);
+        });
+      return idbWriteQueue;
+    }
+
+    async function loadAllDataFromStorage() {
+      let legacyRecords = [];
+      let hasLegacy = false;
       try {
-        records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        if (!Array.isArray(records)) records = [];
+        const rawLegacy = localStorage.getItem(STORAGE_KEY);
+        if (rawLegacy) {
+          const parsed = JSON.parse(rawLegacy);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            legacyRecords = parsed;
+            hasLegacy = true;
+          }
+        }
       } catch (e) {
-        records = [];
+        legacyRecords = [];
+      }
+
+      if (SipLspIDB.isSupported()) {
+        try {
+          if (navigator.storage && navigator.storage.persist) {
+            navigator.storage.persist().catch(() => {});
+          }
+          const idbRecords = await SipLspIDB.getAllRecords();
+          if (hasLegacy) {
+            if (idbRecords.length === 0) {
+              records = legacyRecords;
+            } else {
+              const merged = new Map();
+              idbRecords.forEach((r) => { if (r && r.id) merged.set(String(r.id), r); });
+              legacyRecords.forEach((r) => {
+                if (!r || !r.id) return;
+                const ex = merged.get(String(r.id));
+                if (!ex || String(r.updated_at || '') >= String(ex.updated_at || '')) {
+                  merged.set(String(r.id), r);
+                }
+              });
+              records = Array.from(merged.values());
+            }
+            await SipLspIDB.replaceAllRecords(records);
+            localStorage.removeItem(STORAGE_KEY);
+            showToast(`Migrasi otomatis ${records.length} data ke IndexedDB berhasil.`, 'info');
+          } else {
+            records = idbRecords;
+          }
+        } catch (idbErr) {
+          console.warn('Fallback ke localStorage karena IndexedDB error:', idbErr);
+          records = legacyRecords;
+        }
+      } else {
+        records = legacyRecords;
       }
 
       try {
@@ -1642,7 +1783,41 @@
     }
 
     function saveRecordsToStorage(triggerSync = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      if (SipLspIDB.isSupported()) {
+        const snapshot = records.slice();
+        queueIdbOperation(() => SipLspIDB.replaceAllRecords(snapshot));
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          showToast('Penyimpanan lokal penuh. Gunakan browser yang mendukung IndexedDB.', 'error');
+        }
+      }
+      localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(pendingDeletedIds));
+      if (triggerSync) scheduleAutoSync();
+    }
+
+    function saveSingleRecordToStorage(rec, triggerSync = true) {
+      if (SipLspIDB.isSupported()) {
+        const copy = { ...rec };
+        queueIdbOperation(() => SipLspIDB.putRecord(copy));
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {}
+      }
+      localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(pendingDeletedIds));
+      if (triggerSync) scheduleAutoSync();
+    }
+
+    function deleteSingleRecordFromStorage(id, triggerSync = true) {
+      if (SipLspIDB.isSupported()) {
+        queueIdbOperation(() => SipLspIDB.deleteRecord(id));
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {}
+      }
       localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(pendingDeletedIds));
       if (triggerSync) scheduleAutoSync();
     }
@@ -2272,17 +2447,18 @@
 
     function detectDuplicates() {
       duplicateRecordIds.clear();
-      const seenMap = new Map();
+      const seenKompetenMap = new Map();
       records.forEach((r) => {
+        if (normalizeHasilStatus(r.hasil) !== 'K') return;
         const nik = String(r.nik || '').replace(/\D/g, '');
         const skema = String(r.nama_skema || '').trim().toLowerCase();
         if (!nik || !skema) return;
         const key = `${nik}__${skema}`;
-        if (seenMap.has(key)) {
+        if (seenKompetenMap.has(key)) {
           duplicateRecordIds.add(r.id);
-          duplicateRecordIds.add(seenMap.get(key));
+          duplicateRecordIds.add(seenKompetenMap.get(key));
         } else {
-          seenMap.set(key, r.id);
+          seenKompetenMap.set(key, r.id);
         }
       });
 
@@ -2314,6 +2490,7 @@
       if (!cleanNik || !cleanSkema) return null;
       return records.find((r) => {
         if (excludeId && String(r.id) === String(excludeId)) return false;
+        if (normalizeHasilStatus(r.hasil) !== 'K') return false;
         const rNik = String(r.nik || '').replace(/\D/g, '');
         const rSkema = String(r.nama_skema || '').trim().toLowerCase();
         return rNik === cleanNik && rSkema === cleanSkema;
@@ -2412,7 +2589,7 @@
             nama_skema: skema,
             tuk: tuk,
             tgl_uji: tglUji
-          }, existingDup, 'NIK sama & Skema sama sudah terdaftar di sistem');
+          }, existingDup, 'NIK & Skema sama sudah berstatus Kompeten (K) di sistem');
           return;
         }
 
@@ -2988,7 +3165,7 @@
         rec.nama_skema = detectSkemaFromCert(rec.nomor_sertifikat, rec.nama_skema);
       }
       rec.updated_at = new Date().toISOString();
-      saveRecordsToStorage(true);
+      saveSingleRecordToStorage(rec, true);
       updateKpisAndBadges();
       showToast('Data diperbarui & dijadwalkan sinkron.', 'success');
     }
@@ -2999,7 +3176,7 @@
       const cur = normalizeHasilStatus(rec.hasil);
       rec.hasil = cur === 'K' ? 'BK' : cur === 'BK' ? 'TH' : 'K';
       rec.updated_at = new Date().toISOString();
-      saveRecordsToStorage(true);
+      saveSingleRecordToStorage(rec, true);
       applyFilters();
     }
 
@@ -3008,7 +3185,7 @@
       if (idx === -1) return;
       markDeletedId(id);
       records.splice(idx, 1);
-      saveRecordsToStorage(true);
+      deleteSingleRecordFromStorage(id, true);
       refreshAllViews();
       showToast('Data asesi dihapus.', 'info');
     }
@@ -3057,7 +3234,7 @@
           nama_skema: newSkema,
           tuk: newTuk,
           tgl_uji: document.getElementById('editAsesiTglUji').value
-        }, existingDup, 'Perubahan ditolak karena kombinasi NIK & Skema sama sudah terdaftar');
+        }, existingDup, 'Perubahan ditolak karena kombinasi NIK & Skema sama sudah berstatus Kompeten (K)');
         saveRejectedLogsToStorage(true);
         refreshAllViews();
         showToast('Perubahan ditolak: NIK & Skema sama sudah terdaftar di data lain!', 'error');
@@ -3076,7 +3253,7 @@
       rec.hasil = normalizeHasilStatus(document.getElementById('editAsesiHasil').value);
       rec.updated_at = new Date().toISOString();
 
-      saveRecordsToStorage(true);
+      saveSingleRecordToStorage(rec, true);
       closeEditAsesiModal();
       refreshAllViews();
       showToast('Data asesi berhasil diperbarui.', 'success');
@@ -3964,7 +4141,7 @@
               rejected++;
               logRejectedEntry('Import Excel', {
                 nik, nama, nama_skema: skema, tuk, tgl_uji: tglUji
-              }, existingDup, 'NIK sama & Skema sama sudah terdaftar di sistem');
+              }, existingDup, 'NIK & Skema sama sudah berstatus Kompeten (K) di sistem');
               return;
             }
 
@@ -4749,8 +4926,8 @@
       if (!e.target.closest('#drvKeteranganWrapper')) document.getElementById('drvKetDropdownMenu')?.classList.add('hidden');
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
-      loadAllDataFromStorage();
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadAllDataFromStorage();
       const tglInp = document.getElementById('inpTglUji');
       if (tglInp && !tglInp.value) tglInp.value = new Date().toISOString().slice(0, 10);
       const drvMon = document.getElementById('drvPeriodeBulan');
